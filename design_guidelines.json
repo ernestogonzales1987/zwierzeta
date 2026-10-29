@@ -1,0 +1,226 @@
+{
+  "typography": {
+    "fonts": {
+      "display": "Impact, Haettenschweiler, 'Arial Narrow Bold', 'Franklin Gothic Bold', sans-serif",
+      "body": "'Avenir Next', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif",
+      "mono": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+    },
+    "scale": {
+      "h1": "text-5xl sm:text-6xl md:text-7xl (clamp: 40px to 88px)",
+      "h2": "text-3xl sm:text-4xl md:text-5xl",
+      "h3": "text-xl",
+      "body": "text-base md:text-lg",
+      "small": "text-xs to text-sm"
+    }
+  },
+  "colors": {
+    "background": "#0f1917",
+    "surface": "#0b1311",
+    "surface_card": "#132320",
+    "surface_image": "#0c1815",
+    "text_primary": "#e8f0ec",
+    "text_secondary": "#9cb5ab",
+    "text_muted": "#8da59c",
+    "accent": "#34d399",
+    "border": "#1d2f2b",
+    "border_card": "#233c36",
+    "border_image": "#1f3630",
+    "selection_bg": "#34d399",
+    "selection_text": "#062419"
+  },
+  "visual_enhancers": {
+    "border_radius": "rounded-none (sharp edges)",
+    "shadows": "none (flat design with borders)",
+    "animations": "Subtle translate up and fade on load (d1-up, d1-fade), slow marquee (d1-mq), slow background pulse (d1-pulse)",
+    "textures": "none"
+  },
+  "grids": {
+    "hero": "grid-cols-1 lg:grid-cols-12, gap-12",
+    "services": "grid-cols-1 md:grid-cols-3, gap-6",
+    "pricing": "grid-cols-1 md:grid-cols-2, gap-8",
+    "team": "grid-cols-1 md:grid-cols-2, gap-8"
+  },
+  "layouts": {
+    "section_padding": "py-24 md:py-32",
+    "max_width": "max-w-6xl mx-auto px-6"
+  },
+  "motion": {
+    "interactive": "hover:text-[#34d399], hover:bg-[#6ee7b7], hover:border-[#34d399]",
+    "entrance": "Staggered fade-up for text elements",
+    "marquee": "Infinite linear translate"
+  },
+  "accessibility": {
+    "contrast": "Ensure sufficient contrast ratio with #9cb5ab and #8da59c on #0f1917",
+    "reduced_motion": "Supported via prefers-reduced-motion media query in direction file"
+  },
+  "media": {
+    "style": "Sharp edges, dark borders, contained within cards"
+  },
+  "3d_libraries": "none",
+  "image_urls": [
+    {
+      "description": "veterinarian dog",
+      "category": "hero: weterynarz podczas badania psa w nowoczesnym gabinecie",
+      "url": "https://images.unsplash.com/photo-1700665537650-1bf37979aae0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHwzfHx2ZXRlcmluYXJpYW4lMjBkb2d8ZW58MHx8fHwxNzkzMjkxODQyfDA&ixlib=rb-4.1.0&q=85"
+    },
+    {
+      "description": "veterinarian cat",
+      "category": "service-1: badanie profilaktyczne kota na stole weterynaryjnym",
+      "url": "https://images.unsplash.com/photo-1725409796872-8b41e8eca929?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MDV8MHwxfHNlYXJjaHwzfHx2ZXRlcmluYXJpYW4lMjBjYXR8ZW58MHx8fHwxNzkzMjkxODQyfDA&ixlib=rb-4.1.0&q=85"
+    },
+    {
+      "description": "veterinary ultrasound dog",
+      "category": "service-2: aparat USG z widocznym obrazem narządów psa",
+      "url": "https://images.unsplash.com/photo-1770836037183-e0b4471fe2c0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1MDZ8MHwxfHNlYXJjaHwzfHx2ZXRlcmluYXJpYW4lMjB0cmFzb3VuZCUyMGRvZ3xlbnwwfHx8fDE3OTMyOTE4MzR8MA&ixlib=rb-4.1.0&q=85"
+    },
+    {
+      "description": "dog teeth cleaning veterinary",
+      "category": "service-3: czyszczenie zębów psa z asystą anestezjologiczną",
+      "url": "https://images.unsplash.com/photo-1770836037949-c5e8db65aa86?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDF8MHwxfHNlYXJjaHwxfHxkb2clMjB0ZWV0aCUyMGNsZWFuaW5nJTIwdmV0ZXJpbmFyeXxlbnwwfHx8fDE3OTMyOTE4MzR8MA&ixlib=rb-4.1.0&q=85"
+    },
+    {
+      "description": "female veterinarian portrait smiling",
+      "category": "team-1: portret lekarki weterynarii w kitlu z uśmiechem",
+      "url": "https://images.unsplash.com/photo-1741707039536-113e200f9e0d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1NzZ8MHwxfHNlYXJjaHw0fHxmZW1hbGUlMjB2ZXRlcmluYXJpYW4lMjBwb3J0cmFpdCUyMHNtaWxpbmd8ZW58MHx8fHwxNzkzMjkxODM0fDA&ixlib=rb-4.1.0&q=85"
+    },
+    {
+      "description": "male veterinarian portrait stethoscope",
+      "category": "team-2: portret lekarza weterynarii ze stetoskopem",
+      "url": "https://images.unsplash.com/photo-1622253692010-333f2da6031d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHwxfHxtYWxlJTIwdmV0ZXJpbmFyaWFuJTIwcG9ydHJhaXQlMjBzdGV0aG9zY29wZXxlbnwwfHx8fDE3OTMyOTE4MzR8MA&ixlib=rb-4.1.0&q=85"
+    }
+  ],
+  "build_manifest": {
+    "direction": {
+      "path": "/app/design/direction.html",
+      "app_type": "health-clinic",
+      "ambition": "A3",
+      "mode": "light",
+      "rail": "call",
+      "readiness": "partial",
+      "spine": "LOCAL",
+      "name": "Ogon Vet Friendly",
+      "tone": "energetic-caring",
+      "axes": {
+        "layout": "left-rail",
+        "hero": "split-copy-media",
+        "tone_register": "friendly-authoritative",
+        "proof": "honest-empty",
+        "motion": "interactive-reveal",
+        "colour": "cream-canvas+forest-emerald",
+        "type_pairing": "condensed-display+sans-body"
+      }
+    },
+    "tone_tokens": {
+      "typography": {
+        "families": {
+          "display": "Impact, Haettenschweiler, 'Arial Narrow Bold', 'Franklin Gothic Bold', sans-serif",
+          "body": "'Avenir Next', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif",
+          "mono": "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+        },
+        "scale_steps": ["xs", "sm", "base", "lg", "xl", "3xl", "4xl", "5xl", "6xl", "7xl"]
+      },
+      "colors": {
+        "ground": "#0f1917",
+        "surface": "#132320",
+        "surface_alt": "#0b1311",
+        "ink": "#e8f0ec",
+        "muted": "#9cb5ab",
+        "accent": "#34d399",
+        "border": "#1d2f2b"
+      },
+      "shape": {
+        "border_radius": "0px",
+        "shadows": "none",
+        "spacing_step": "tailwind default"
+      }
+    },
+    "conversion_wiring": {
+      "primary_action": "call",
+      "locations": ["Header Navigation", "Hero Section", "Kontakt Section"],
+      "action_details": "Links to #kontakt or triggers 'tel:' link for user to call. Placeholder number to be used like 12 345 67 89 as mentioned in brief."
+    },
+    "content_slots": [
+      {
+        "slot": "brand-name",
+        "text": "Klinika VET•CORE",
+        "source": "placeholder"
+      },
+      {
+        "slot": "tagline",
+        "text": "Klinika weterynaryjna dla psów i kotów",
+        "source": "placeholder"
+      },
+      {
+        "slot": "hero-subline",
+        "text": "Kompleksowa opieka medyczna, przejrzysty cennik i spokojna atmosfera podczas każdej wizyty.",
+        "source": "placeholder"
+      },
+      {
+        "slot": "price-list-primary",
+        "text": "Konsultacja internistyczna: 120 zł, Wizyta kontrolna (w trakcie leczenia): 70 zł, Pakiet szczepień psa / kota: 110 zł, Elektroniczne znakowanie (czip): 80 zł",
+        "source": "placeholder"
+      },
+      {
+        "slot": "price-list-secondary",
+        "text": "Badanie USG jamy brzusznej: 160 zł, Morfologia + biochemia (profil pełny): 150 zł, Sanacja zębów ultradźwiękami: od 280 zł, Kastracja / sterylizacja (zależnie od wagi): od 320 zł",
+        "source": "placeholder"
+      },
+      {
+        "slot": "reviews-empty-state",
+        "text": "Opinie pierwszych opiekunów\nOpinie od opiekunów psów i kotów po zakończonych wizytach pojawią się w tym miejscu.",
+        "source": "placeholder"
+      },
+      {
+        "slot": "differentiator",
+        "text": "Przyjmujemy pacjentów po wcześniejszym kontakcie telefonicznym, co pozwala uniknąć stresujących kolejek w poczekalni.",
+        "source": "placeholder"
+      },
+      {
+        "slot": "location-note",
+        "text": "Jedna przychodnia · miasto i dzielnica",
+        "source": "brief"
+      },
+      {
+        "slot": "hours",
+        "text": "Poniedziałek - Piątek: 08:00 - 20:00\nSobota: 09:00 - 15:00",
+        "source": "placeholder"
+      },
+      {
+        "slot": "audience",
+        "text": "Psy, koty i małe ssaki domowe",
+        "source": "brief"
+      }
+    ],
+    "fabrication_guardrails": [
+      "Do NOT add statistics",
+      "Do NOT add ratings or review counts",
+      "Do NOT add awards or certifications",
+      "Do NOT add founding or copyright years except what is in the template (2025)",
+      "Do NOT add press mentions",
+      "Do NOT add named clients",
+      "Do NOT add testimonials"
+    ],
+    "locale": {
+      "language": "pl",
+      "currency": "zł",
+      "date_format": "dd.mm.yyyy"
+    }
+  },
+  "instructions_to_main_agent": "/app/design/direction.html is the visual source of truth. These guidelines transcribe it and add real images. On any conflict, the direction file wins. Ensure that every element correctly respects the given HTML classes for typographic alignment, padding, sharp edges, flat surfaces, and specific hex colors.",
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "You tend to converge toward generic, 'on distribution' outputs. In frontend design, this creates what users call the 'AI slop' aesthetic. Avoid this: make creative, distinctive frontends that surprise and delight.",
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients",
+    "Don't make generic centered layouts, simplistic gradients, and uniform styling.",
+    "Create depth through layered design elements with z-index hierarchy",
+    "Use glass-morphism effects with backdrop filters (12-24px blur)",
+    "You MUST NOT apply universal transition. Eg: transition: all. This results in breaking transforms. Always add transitions for specific interactive elements like button, input excluding transforms",
+    "You MUST NOT center align the app container, ie do not add .App { text-align: center; } in the css file. This disrupts the human natural reading flow of text",
+    "Always use modern button styles like pill-shaped, or sharp button with interaction animations & color relevant to the app style",
+    "NEVER: use AI assistant Emoji characters like 🤖🧠💭💡🔮🎯 etc for icons.",
+    "Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations. Static = dead.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Subtle grain textures, noise overlays, custom cursors, selection states, and loading animations: separates good from extraordinary.",
+    "Main agent relies on these image URLs. Missing categories (especially sponsor logos) = main agent will use placeholder text which is FORBIDDEN",
+    "All interactive and key informational elements MUST include a `data-testid` attribute to facilitate robust automated testing."
+  ]
+}

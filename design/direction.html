@@ -1,0 +1,326 @@
+<div class="dir-1 bg-[#0f1917] text-[#e8f0ec] antialiased selection:bg-[#34d399] selection:text-[#062419] min-h-screen font-sans">
+<style>
+.dir-1 {
+  --f-display: Impact,Haettenschweiler,"Arial Narrow Bold","Franklin Gothic Bold",sans-serif;
+  --f-body: "Avenir Next","Helvetica Neue","Segoe UI",Arial,sans-serif;
+  --f-mono: ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  font-family: var(--f-body);
+}
+.dir-1 .font-display { font-family: var(--f-display); }
+.dir-1 .font-mono { font-family: var(--f-mono); }
+.dir-1 .ln { display: block; overflow: hidden; }
+.dir-1 .ln > span { display: block; animation: d1-up .85s cubic-bezier(.2,.7,0,1) both; }
+.dir-1 .ln:nth-child(2) > span { animation-delay: .12s; }
+.dir-1 .ln:nth-child(3) > span { animation-delay: .24s; }
+.dir-1 .d1-fade { animation: d1-up .85s .45s cubic-bezier(.2,.7,0,1) both; }
+.dir-1 .d1-card { animation: d1-up .85s .6s cubic-bezier(.2,.7,0,1) both; }
+.dir-1 .d1-pulse { animation: d1-drift 16s ease-in-out infinite alternate; }
+.dir-1 .mq { display: flex; width: max-content; animation: d1-mq 32s linear infinite; }
+@keyframes d1-up { from { transform: translateY(110%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes d1-mq { to { transform: translateX(-50%); } }
+@keyframes d1-drift { from { transform: rotate(0deg) scale(1); } to { transform: rotate(8deg) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  .dir-1 * { animation: none !important; }
+}
+</style>
+
+<header class="bg-[#0b1311] text-[#e8f0ec] border-b border-[#1d2f2b] sticky top-0 z-40">
+  <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+    <nav aria-label="Nawigacja główna" class="flex items-center gap-4">
+      <svg class="w-8 h-8 text-[#34d399] flex-shrink-0" viewBox="0 0 32 32" fill="none">
+        <path d="M16 3L28 15L16 27L4 15L16 3Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="16" cy="15" r="4" fill="currentColor"/>
+      </svg>
+      <span class="text-xl font-bold tracking-tight uppercase font-display" data-content-slot="brand-name" data-slot-source="placeholder">Klinika VET•CORE</span>
+      <div class="hidden md:flex items-center gap-6 ml-8 text-xs font-mono uppercase tracking-widest text-[#8da59c]">
+        <a href="#uslugi" class="hover:text-[#34d399] transition-colors">Usługi</a>
+        <a href="#cennik" class="hover:text-[#34d399] transition-colors">Cennik</a>
+        <a href="#zespol" class="hover:text-[#34d399] transition-colors">Zespół</a>
+        <a href="#opinie" class="hover:text-[#34d399] transition-colors">Opinie</a>
+      </div>
+    </nav>
+    <a href="#kontakt" class="inline-flex items-center gap-2 bg-[#34d399] text-[#062419] px-5 py-2.5 rounded-none font-bold text-xs uppercase tracking-wider font-mono hover:bg-[#6ee7b7] transition-colors">
+      <span>Zadzwoń do nas</span>
+    </a>
+  </div>
+</header>
+
+<section class="bg-[#0f1917] text-[#e8f0ec] py-20 md:py-28 border-b border-[#1d2f2b] overflow-hidden">
+  <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+    <div class="lg:col-span-7">
+      <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[.18em] text-[#34d399] mb-6">
+        <span class="w-2 h-2 bg-[#34d399]"></span>
+        <span data-content-slot="tagline" data-slot-source="placeholder">Klinika weterynaryjna dla psów i kotów</span>
+      </div>
+      <h1 class="text-5xl sm:text-6xl md:text-7xl font-display uppercase tracking-tight leading-[0.92] text-balance mb-6" style="font-size:clamp(40px,5.5vw,88px);">
+        <span class="ln"><span>Zdrowie Twojego</span></span>
+        <span class="ln"><span>Zwierzaka Bez</span></span>
+        <span class="ln"><span class="text-[#34d399]">Kompromisów.</span></span>
+      </h1>
+      <p class="text-base md:text-lg text-[#9cb5ab] max-w-xl d1-fade mb-8 leading-relaxed" data-content-slot="hero-subline" data-slot-source="placeholder">
+        Kompleksowa opieka medyczna, przejrzysty cennik i spokojna atmosfera podczas każdej wizyty.
+      </p>
+      <div class="d1-fade flex flex-wrap items-center gap-4">
+        <a href="#kontakt" class="bg-[#34d399] text-[#062419] px-7 py-3.5 font-bold font-mono text-sm uppercase tracking-wider hover:bg-[#6ee7b7] transition-all">
+          Zadzwoń teraz
+        </a>
+        <a href="#cennik" class="border border-[#2f4a43] text-[#e8f0ec] px-6 py-3.5 font-mono text-sm uppercase tracking-wider hover:border-[#34d399] transition-colors">
+          Zobacz cennik
+        </a>
+      </div>
+    </div>
+    <div class="lg:col-span-5 relative">
+      <div class="relative aspect-square bg-[#132320] border border-[#233c36] p-4 flex flex-col justify-between overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-48 h-48 bg-[#34d399]/10 rounded-full blur-2xl d1-pulse pointer-events-none"></div>
+        <div class="flex justify-between items-start text-xs font-mono text-[#8da59c]">
+          <span>GABINET ZABIEGOWY</span>
+          <span class="text-[#34d399]">01 / 04</span>
+        </div>
+        <figure class="my-auto aspect-[4/3] bg-[#0c1815] border border-[#1f3630] flex items-end p-4 relative" data-image-slot="hero: weterynarz podczas badania psa w nowoczesnym gabinecie">
+          <figcaption class="text-[11px] font-mono uppercase tracking-wider text-[#34d399]">Nowoczesny gabinet zabiegowy</figcaption>
+        </figure>
+        <div class="text-[11px] font-mono text-[#8da59c] border-t border-[#1f3630] pt-3 flex justify-between">
+          <span>STANOWISKO DIAGNOSTYCZNE</span>
+          <span class="text-[#e8f0ec]">RTG / USG / KREW</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="bg-[#0b1311] text-[#6b857b] border-b border-[#1d2f2b] py-4 overflow-hidden">
+  <div class="mq text-xs font-mono uppercase tracking-[0.2em] font-semibold">
+    <div class="flex items-center gap-8 px-4">
+      <span class="text-[#34d399]">✦ DIAGNOSTYKA USG/RTG</span>
+      <span>•</span>
+      <span>SZCZEPIENIA I PROFILAKTYKA</span>
+      <span>•</span>
+      <span class="text-[#34d399]">✦ CHIRURGIA MIĘKKA</span>
+      <span>•</span>
+      <span>STOMATOLOGIA ZWIERZĄT</span>
+      <span>•</span>
+      <span class="text-[#34d399]">✦ BADANIA KRWI NA MIEJSCU</span>
+      <span>•</span>
+    </div>
+    <div class="flex items-center gap-8 px-4">
+      <span class="text-[#34d399]">✦ DIAGNOSTYKA USG/RTG</span>
+      <span>•</span>
+      <span>SZCZEPIENIA I PROFILAKTYKA</span>
+      <span>•</span>
+      <span class="text-[#34d399]">✦ CHIRURGIA MIĘKKA</span>
+      <span>•</span>
+      <span>STOMATOLOGIA ZWIERZĄT</span>
+      <span>•</span>
+      <span class="text-[#34d399]">✦ BADANIA KRWI NA MIEJSCU</span>
+      <span>•</span>
+    </div>
+  </div>
+</div>
+
+<section id="uslugi" class="bg-[#0f1917] text-[#e8f0ec] py-24 md:py-32 border-b border-[#1d2f2b]">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-4">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-widest text-[#34d399]">Oddziały i zabiegi</span>
+        <h2 class="text-3xl sm:text-4xl md:text-5xl font-display uppercase tracking-tight mt-2 text-balance">Nasze Usługi</h2>
+      </div>
+      <p class="text-sm font-mono text-[#8da59c] max-w-xs">Pełen zakres opieki internistycznej, chirurgicznej i profilaktycznej dla psów i kotów.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-[#132320] border border-[#233c36] p-6 hover:border-[#34d399] transition-colors">
+        <figure class="aspect-[16/10] bg-[#0c1815] mb-5 flex items-end p-3 border border-[#1f3630]" data-image-slot="service-1: badanie profilaktyczne kota na stole weterynaryjnym">
+          <figcaption class="text-[10px] font-mono uppercase tracking-wider text-[#34d399]">Profilaktyka i interna</figcaption>
+        </figure>
+        <div class="text-xs font-mono text-[#34d399] mb-1">01 / PROFILAKTYKA</div>
+        <h3 class="text-xl font-bold uppercase font-display mb-2">Szczepienia i Przeglądy</h3>
+        <p class="text-xs text-[#9cb5ab] leading-relaxed mb-4">Okresowe kontrole, szczepienia ochronne, odrobaczanie oraz chipowanie zwierząt.</p>
+        <span class="text-xs font-mono text-[#e8f0ec] border-t border-[#1f3630] pt-3 block font-bold">Od 90 zł</span>
+      </div>
+
+      <div class="bg-[#132320] border border-[#233c36] p-6 hover:border-[#34d399] transition-colors">
+        <figure class="aspect-[16/10] bg-[#0c1815] mb-5 flex items-end p-3 border border-[#1f3630]" data-image-slot="service-2: aparat USG z widocznym obrazem narządów psa">
+          <figcaption class="text-[10px] font-mono uppercase tracking-wider text-[#34d399]">Diagnostyka obrazowa</figcaption>
+        </figure>
+        <div class="text-xs font-mono text-[#34d399] mb-1">02 / DIAGNOSTYKA</div>
+        <h3 class="text-xl font-bold uppercase font-display mb-2">USG, RTG i Krew</h3>
+        <p class="text-xs text-[#9cb5ab] leading-relaxed mb-4">Wyniki badań krwi w 20 minut na miejscu oraz precyzyjna aparatura USG.</p>
+        <span class="text-xs font-mono text-[#e8f0ec] border-t border-[#1f3630] pt-3 block font-bold">Od 140 zł</span>
+      </div>
+
+      <div class="bg-[#132320] border border-[#233c36] p-6 hover:border-[#34d399] transition-colors">
+        <figure class="aspect-[16/10] bg-[#0c1815] mb-5 flex items-end p-3 border border-[#1f3630]" data-image-slot="service-3: czyszczenie zębów psa z asystą anestezjologiczną">
+          <figcaption class="text-[10px] font-mono uppercase tracking-wider text-[#34d399]">Stomatologia i chirurgia</figcaption>
+        </figure>
+        <div class="text-xs font-mono text-[#34d399] mb-1">03 / ZABIEGI</div>
+        <h3 class="text-xl font-bold uppercase font-display mb-2">Chirurgia i Zęby</h3>
+        <p class="text-xs text-[#9cb5ab] leading-relaxed mb-4">Sanacja jamy ustnej, ekstrakcje oraz planowe zabiegi chirurgii miękkiej.</p>
+        <span class="text-xs font-mono text-[#e8f0ec] border-t border-[#1f3630] pt-3 block font-bold">Od 220 zł</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cennik" class="bg-[#0b1311] text-[#e8f0ec] py-24 md:py-32 border-b border-[#1d2f2b]">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="mb-14">
+      <span class="text-xs font-mono uppercase tracking-widest text-[#34d399]">Transparentne stawki</span>
+      <h2 class="text-3xl sm:text-4xl md:text-5xl font-display uppercase tracking-tight mt-2 text-balance">Przejrzysty Cennik Usług</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div class="bg-[#0f1917] border border-[#1d2f2b] p-6 sm:p-8">
+        <h3 class="text-lg font-bold font-mono uppercase tracking-wider text-[#34d399] border-b border-[#1d2f2b] pb-3 mb-6">Wizyty i Konsultacje</h3>
+        <ul class="space-y-4 text-sm font-mono" data-content-slot="price-list-primary" data-slot-source="placeholder">
+          <li class="flex justify-between items-center border-b border-[#182824] pb-3">
+            <span class="text-[#cfded7]">Konsultacja internistyczna</span>
+            <span class="font-bold text-[#e8f0ec] tabular-nums">120 zł</span>
+          </li>
+          <li class="flex justify-between items-center border-b border-[#182824] pb-3">
+            <span class="text-[#cfded7]">Wizyta kontrolna (w trakcie leczenia)</span>
+            <span class="font-bold text-[#e8f0ec] tabular-nums">70 zł</span>
+          </li>
+          <li class="flex justify-between items-center border-b border-[#182824] pb-3">
+            <span class="text-[#cfded7]">Pakiet szczepień psa / kota</span>
+            <span class="font-bold text-[#e8f0ec] tabular-nums">110 zł</span>
+          </li>
+          <li class="flex justify-between items-center">
+            <span class="text-[#cfded7]">Elektroniczne znakowanie (czip)</span>
+            <span class="font-bold text-[#e8f0ec] tabular-nums">80 zł</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="bg-[#0f1917] border border-[#1d2f2b] p-6 sm:p-8">
+        <h3 class="text-lg font-bold font-mono uppercase tracking-wider text-[#34d399] border-b border-[#1d2f2b] pb-3 mb-6">Diagnostyka i Zabiegi</h3>
+        <ul class="space-y-4 text-sm font-mono" data-content-slot="price-list-secondary" data-slot-source="placeholder">
+          <li class="flex justify-between items-center border-b border-[#182824] pb-3">
+            <span class="text-[#cfded7]">Badanie USG jamy brzusznej</span>
+            <span class="font-bold text-[#e8f0ec] tabular-nums">160 zł</span>
+          </li>
+          <li class="flex justify-between items-center border-b border-[#182824] pb-3">
+            <span class="text-[#cfded7]">Morfologia + biochemia (profil pełny)</span>
+            <span class="font-bold text-[#e8f0ec] tabular-nums">150 zł</span>
+          </li>
+          <li class="flex justify-between items-center border-b border-[#182824] pb-3">
+            <span class="text-[#cfded7]">Sanacja zębów ultradźwiękami</span>
+            <span class="font-bold text-[#e8f0ec] tabular-nums">od 280 zł</span>
+          </li>
+          <li class="flex justify-between items-center">
+            <span class="text-[#cfded7]">Kastracja / sterylizacja (zależnie od wagi)</span>
+            <span class="font-bold text-[#e8f0ec] tabular-nums">od 320 zł</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="zespol" class="bg-[#0f1917] text-[#e8f0ec] py-24 md:py-32 border-b border-[#1d2f2b]">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-4">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-widest text-[#34d399]">Lekarze prowadzący</span>
+        <h2 class="text-3xl sm:text-4xl md:text-5xl font-display uppercase tracking-tight mt-2 text-balance">Nasz Zespół</h2>
+      </div>
+      <p class="text-sm font-mono text-[#8da59c] max-w-xs">Doświadczenie, empatia i stałe podnoszenie kwalifikacji medycznych.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div class="bg-[#132320] border border-[#233c36] p-6 flex flex-col sm:flex-row gap-6 items-center sm:items-start">
+        <figure class="w-36 h-44 flex-shrink-0 bg-[#0c1815] border border-[#1f3630] flex items-end p-2" data-image-slot="team-1: portret lekarki weterynarii w kitlu z uśmiechem">
+          <figcaption class="text-[9px] font-mono uppercase text-[#34d399]">Lek. weterynarii</figcaption>
+        </figure>
+        <div>
+          <div class="text-xs font-mono text-[#34d399] uppercase mb-1">Interna i chirurgia</div>
+          <h3 class="text-xl font-bold uppercase font-display mb-2">lek. wet. Anna Kowalska</h3>
+          <p class="text-xs text-[#9cb5ab] leading-relaxed">Specjalizuje się w diagnostyce internistycznej psów i kotów oraz nowoczesnych terapiach przewlekłych.</p>
+        </div>
+      </div>
+
+      <div class="bg-[#132320] border border-[#233c36] p-6 flex flex-col sm:flex-row gap-6 items-center sm:items-start">
+        <figure class="w-36 h-44 flex-shrink-0 bg-[#0c1815] border border-[#1f3630] flex items-end p-2" data-image-slot="team-2: portret lekarza weterynarii ze stetoskopem">
+          <figcaption class="text-[9px] font-mono uppercase text-[#34d399]">Lek. weterynarii</figcaption>
+        </figure>
+        <div>
+          <div class="text-xs font-mono text-[#34d399] uppercase mb-1">Diagnostyka obrazowa</div>
+          <h3 class="text-xl font-bold uppercase font-display mb-2">lek. wet. Piotr Nowak</h3>
+          <p class="text-xs text-[#9cb5ab] leading-relaxed">Certyfikowany ultrasonografista z wieloletnią praktyką w kardiologii i radiologii małych zwierząt.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="opinie" class="bg-[#0b1311] text-[#e8f0ec] py-24 md:py-32 border-b border-[#1d2f2b]">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="mb-14">
+      <span class="text-xs font-mono uppercase tracking-widest text-[#34d399]">Opiekunowie o nas</span>
+      <h2 class="text-3xl sm:text-4xl md:text-5xl font-display uppercase tracking-tight mt-2 text-balance">Opinie Klientów</h2>
+    </div>
+
+    <div class="bg-[#0f1917] border border-[#233c36] p-10 text-center" data-content-slot="reviews-empty-state" data-slot-source="placeholder">
+      <div class="w-12 h-12 mx-auto mb-4 text-[#34d399] flex items-center justify-center border border-[#34d399]">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </div>
+      <h3 class="text-xl font-display uppercase tracking-wide mb-2">Opinie pierwszych opiekunów</h3>
+      <p class="text-xs font-mono text-[#8da59c] max-w-md mx-auto">
+        Opinie od opiekunów psów i kotów po zakończonych wizytach pojawią się w tym miejscu.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="kontakt" class="bg-[#0f1917] text-[#e8f0ec] py-24 md:py-32">
+  <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+    <div class="lg:col-span-7">
+      <span class="text-xs font-mono uppercase tracking-widest text-[#34d399]">Kontakt bezpośredni</span>
+      <h2 class="text-4xl sm:text-5xl md:text-6xl font-display uppercase tracking-tight mt-2 mb-6 text-balance" style="font-size:clamp(32px,4vw,56px);">
+        Umów Wizytę Dla Pupila
+      </h2>
+      <p class="text-sm font-mono text-[#8da59c] max-w-lg mb-8 leading-relaxed" data-content-slot="differentiator" data-slot-source="placeholder">
+        Przyjmujemy pacjentów po wcześniejszym kontakcie telefonicznym, co pozwala uniknąć stresujących kolejek w poczekalni.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-4">
+        <a href="#kontakt" class="inline-flex items-center justify-center gap-3 bg-[#34d399] text-[#062419] px-8 py-4 font-mono font-bold text-base uppercase tracking-wider hover:bg-[#6ee7b7] transition-all">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          <span>Zadzwoń do przychodni</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 bg-[#132320] border border-[#233c36] p-8">
+      <h3 class="text-sm font-mono uppercase tracking-widest text-[#34d399] mb-6">Informacje o przychodni</h3>
+      <div class="space-y-6 text-xs font-mono text-[#cfded7]">
+        <div>
+          <span class="text-[#8da59c] block uppercase tracking-wider mb-1">Lokalizacja</span>
+          <span class="text-sm font-bold text-[#e8f0ec]" data-content-slot="location-note" data-slot-source="brief">Jedna przychodnia  ·  miasto i dzielnica</span>
+        </div>
+        <div>
+          <span class="text-[#8da59c] block uppercase tracking-wider mb-1">Godziny przyjęć</span>
+          <span class="text-sm text-[#e8f0ec]" data-content-slot="hours" data-slot-source="placeholder">Poniedziałek - Piątek: 08:00 - 20:00<br>Sobota: 09:00 - 15:00</span>
+        </div>
+        <div>
+          <span class="text-[#8da59c] block uppercase tracking-wider mb-1">Pacjenci</span>
+          <span class="text-sm text-[#e8f0ec]" data-content-slot="audience" data-slot-source="brief">Psy, koty i małe ssaki domowe</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="bg-[#0b1311] text-[#718b81] py-8 border-t border-[#1d2f2b]">
+  <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between text-xs font-mono gap-4">
+    <div class="flex items-center gap-2">
+      <span class="text-[#34d399] font-bold">VET•CORE</span>
+      <span> ·  Profesjonalna opieka weterynaryjna</span>
+    </div>
+    <div>Wszystkie prawa zastrzeżone © 2025</div>
+  </div>
+</footer>
+</div>

@@ -1,0 +1,86 @@
+.dir-1 {
+  --f-display: Impact, Haettenschweiler, "Arial Narrow Bold", "Franklin Gothic Bold", sans-serif;
+  --f-body: "Avenir Next", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-family: var(--f-body);
+}
+
+.dir-1 .font-display {
+  font-family: var(--f-display);
+}
+
+.dir-1 .font-mono {
+  font-family: var(--f-mono);
+}
+
+.dir-1 .ln {
+  display: block;
+  overflow: hidden;
+}
+
+.dir-1 .ln > span {
+  display: block;
+  animation: d1-up 0.85s cubic-bezier(0.2, 0.7, 0, 1) both;
+}
+
+.dir-1 .ln:nth-child(2) > span {
+  animation-delay: 0.12s;
+}
+
+.dir-1 .ln:nth-child(3) > span {
+  animation-delay: 0.24s;
+}
+
+.dir-1 .d1-fade {
+  animation: d1-up 0.85s 0.45s cubic-bezier(0.2, 0.7, 0, 1) both;
+}
+
+.dir-1 .d1-card {
+  animation: d1-up 0.85s 0.6s cubic-bezier(0.2, 0.7, 0, 1) both;
+}
+
+.dir-1 .d1-pulse {
+  animation: d1-drift 16s ease-in-out infinite alternate;
+}
+
+.dir-1 .mq {
+  display: flex;
+  width: max-content;
+  animation: d1-mq 32s linear infinite;
+}
+
+@keyframes d1-up {
+  from {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes d1-mq {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes d1-drift {
+  from {
+    transform: rotate(0deg) scale(1);
+  }
+  to {
+    transform: rotate(8deg) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dir-1 * {
+    animation: none !important;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
