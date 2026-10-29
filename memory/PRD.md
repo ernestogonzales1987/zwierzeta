@@ -23,8 +23,10 @@
 ## Placeholdery do uzupełnienia przez właściciela
 - Nazwa kliniki („Klinika VET•CORE"), nazwiska lekarzy, numer telefonu (12 345 67 89), lokalizacja/miasto, godziny, ceny, opinie klientów
 
+## Zaimplementowane (kont.)
+- 2026-10-29: Baza Zatruć (#trujace) — wyszukiwarka „Zjadł coś, czego nie powinien?" z 35 produktami/roślinami (dane od właściciela), filtr pies/kot/wszystkie, szybkie chipy „Często sprawdzane", oznaczenia Pilne/Uwaga, stan pusty z CTA, baner nagły z przyciskiem dzwonienia. Link w nawigacji.
+
 ## Backlog
 - P0: podmiana placeholderów na prawdziwe dane (telefon, miasto, nazwa)
-- P1: sekcja „Zjadł coś, czego nie powinien?" — baza trujących produktów (jak na stronie wzorcowej)
 - P1: interaktywny „Gdzie boli?" — wybór pies/kot + punkt ciała → usługa i cena
 - P2: prawdziwe opinie Google (embed), mapa dojazdu, formularz umówienia wizyty

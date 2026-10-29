@@ -3,6 +3,7 @@ import { Phone, Menu, X } from "lucide-react";
 
 const NAV = [
   { href: "#uslugi", label: "Usługi" },
+  { href: "#trujace", label: "Baza zatruć" },
   { href: "#cennik", label: "Cennik" },
   { href: "#zespol", label: "Zespół" },
   { href: "#opinie", label: "Opinie" },
@@ -24,7 +25,7 @@ export const Header = () => {
           </a>
           <div className="hidden md:flex items-center gap-6 ml-8 text-xs font-mono uppercase tracking-widest text-[#8da59c]">
             {NAV.map((n) => (
-              <a key={n.href} href={n.href} className="hover:text-[#34d399] transition-colors" data-testid={`nav-${n.label.toLowerCase()}`}>
+              <a key={n.href} href={n.href} className="hover:text-[#34d399] transition-colors" data-testid={`nav-${n.href.slice(1)}`}>
                 {n.label}
               </a>
             ))}

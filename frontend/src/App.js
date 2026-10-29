@@ -4,6 +4,7 @@ import { Header } from "@/components/vet/Header";
 import { Hero } from "@/components/vet/Hero";
 import { Marquee } from "@/components/vet/Marquee";
 import { Services } from "@/components/vet/Services";
+import { PoisonChecker } from "@/components/vet/PoisonChecker";
 import { Pricing } from "@/components/vet/Pricing";
 import { Team } from "@/components/vet/Team";
 import { Reviews } from "@/components/vet/Reviews";
@@ -18,6 +19,7 @@ const Home = () => {
         <Hero />
         <Marquee />
         <Services />
+        <PoisonChecker />
         <Pricing />
         <Team />
         <Reviews />
