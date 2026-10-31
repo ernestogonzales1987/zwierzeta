@@ -1,15 +1,19 @@
 const PRIMARY = [
-  { name: "Konsultacja internistyczna", price: "120 zł" },
-  { name: "Wizyta kontrolna (w trakcie leczenia)", price: "70 zł" },
-  { name: "Pakiet szczepień psa / kota", price: "110 zł" },
-  { name: "Elektroniczne znakowanie (czip)", price: "80 zł" },
+  { name: "Konsultacja internistyczna", price: "90 zł" },
+  { name: "Wizyta kontrolna (w trakcie leczenia)", price: "45 zł" },
+  { name: "Szczepienie psa / kota", price: "70 zł" },
+  { name: "Elektroniczne znakowanie (czip)", price: "160 zł" },
+  { name: "Czip z pomiarem temperatury", price: "190 zł" },
 ];
 
 const SECONDARY = [
-  { name: "Badanie USG jamy brzusznej", price: "160 zł" },
-  { name: "Morfologia + biochemia (profil pełny)", price: "150 zł" },
-  { name: "Sanacja zębów ultradźwiękami", price: "od 280 zł" },
-  { name: "Kastracja / sterylizacja (zależnie od wagi)", price: "od 320 zł" },
+  { name: "Badanie USG całej jamy brzusznej", price: "160 zł" },
+  { name: "Badanie USG skupione na 1 organie", price: "80 zł" },
+  { name: "Sanacja zębów", price: "od 362 zł" },
+  { name: "Kastracja kota", price: "285 zł" },
+  { name: "Sterylizacja kotki", price: "405 zł" },
+  { name: "Kastracja psa", price: "cena zależna od wagi" },
+  { name: "Sterylizacja suki", price: "cena zależna od wagi" },
 ];
 
 const PriceList = ({ title, items, testId }) => (

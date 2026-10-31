@@ -25,7 +25,8 @@
 - Adres: ul. Mieszka I 9c, 32-500 Chrzanów
 
 ## Placeholdery do uzupełnienia przez właściciela
-- Nazwiska lekarzy, numer telefonu (12 345 67 89), godziny, ceny, opinie klientów
+- Nazwiska lekarzy, numer telefonu (12 345 67 89), godziny, opinie klientów
+- Cennik AKTUALNY (2026-10-29, od właściciela): konsultacja 90 zł, kontrolna 45 zł, szczepienie 70 zł, czip 160 zł, czip z termometrem 190 zł, USG całe 160 zł, USG 1 organ 80 zł, sanacja zębów od 362 zł, kastracja kota 285 zł, sterylizacja kotki 405 zł, kastracja psa / sterylizacja suki — wg wagi
 
 ## Zaimplementowane (kont.)
 - 2026-10-29: Baza Zatruć (#trujace) — wyszukiwarka „Zjadł coś, czego nie powinien?" z 35 produktami/roślinami (dane od właściciela), filtr pies/kot/wszystkie, szybkie chipy „Często sprawdzane", oznaczenia Pilne/Uwaga, stan pusty z CTA, baner nagły z przyciskiem dzwonienia. Link w nawigacji. Wyniki UKRYTE domyślnie — pokazują się dopiero po wpisaniu frazy lub wybraniu filtra/chipa (stan idle).
