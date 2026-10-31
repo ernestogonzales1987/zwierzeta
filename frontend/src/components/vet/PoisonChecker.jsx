@@ -14,7 +14,10 @@ export const PoisonChecker = () => {
   const [query, setQuery] = useState("");
   const [pet, setPet] = useState("wszystkie");
 
+  const active = query.trim() !== "" || pet !== "wszystkie";
+
   const results = useMemo(() => {
+    if (query.trim() === "" && pet === "wszystkie") return [];
     const q = query.trim().toLowerCase();
     return POISONS.filter((p) => {
       const matchesPet = pet === "wszystkie" || p.pets === pet || p.pets === "oba";
@@ -85,25 +88,33 @@ export const PoisonChecker = () => {
           </div>
         </div>
 
-        <div className="text-xs font-mono text-[#8da59c] uppercase tracking-widest mb-4" data-testid="poison-results-count">
-          {results.length === 0 ? "Brak wyników" : `${results.length} ${results.length === 1 ? "wynik" : results.length < 5 ? "wyniki" : "wyników"}`}
-        </div>
-
-        {results.length === 0 ? (
-          <div className="bg-[#0f1917] border border-[#233c36] p-10 text-center" data-testid="poison-no-results">
-            <p className="text-sm font-mono text-[#9cb5ab] max-w-md mx-auto">
-              Nie znaleziono w bazie. To nie znaczy, że jest bezpieczne — zadzwoń i zapytaj.
+        {!active ? (
+          <div className="bg-[#0f1917] border border-dashed border-[#2f4a43] p-10 text-center" data-testid="poison-idle-state">
+            <p className="text-sm font-mono text-[#8da59c] max-w-md mx-auto">
+              Wpisz nazwę produktu, wybierz z listy często sprawdzanych albo filtruj po zwierzęciu.
             </p>
-            <a
-              href="tel:+48123456789"
-              className="inline-flex items-center gap-2 mt-6 bg-[#34d399] text-[#062419] px-6 py-3 font-mono font-bold text-xs uppercase tracking-wider hover:bg-[#6ee7b7] transition-colors"
-              data-testid="poison-no-results-call"
-            >
-              <Phone className="w-4 h-4" />
-              Zadzwoń: 12 345 67 89
-            </a>
           </div>
         ) : (
+          <>
+            <div className="text-xs font-mono text-[#8da59c] uppercase tracking-widest mb-4" data-testid="poison-results-count">
+              {results.length === 0 ? "Brak wyników" : `${results.length} ${results.length === 1 ? "wynik" : results.length < 5 ? "wyniki" : "wyników"}`}
+            </div>
+
+            {results.length === 0 ? (
+              <div className="bg-[#0f1917] border border-[#233c36] p-10 text-center" data-testid="poison-no-results">
+                <p className="text-sm font-mono text-[#9cb5ab] max-w-md mx-auto">
+                  Nie znaleziono w bazie. To nie znaczy, że jest bezpieczne — zadzwoń i zapytaj.
+                </p>
+                <a
+                  href="tel:+48123456789"
+                  className="inline-flex items-center gap-2 mt-6 bg-[#34d399] text-[#062419] px-6 py-3 font-mono font-bold text-xs uppercase tracking-wider hover:bg-[#6ee7b7] transition-colors"
+                  data-testid="poison-no-results-call"
+                >
+                  <Phone className="w-4 h-4" />
+                  Zadzwoń: 12 345 67 89
+                </a>
+              </div>
+            ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="poison-results">
             {results.map((p) => (
               <div
@@ -132,6 +143,8 @@ export const PoisonChecker = () => {
               </div>
             ))}
           </div>
+            )}
+          </>
         )}
 
         <div className="mt-10 bg-[#132320] border border-[#34d399]/40 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6" data-testid="poison-emergency-banner">
