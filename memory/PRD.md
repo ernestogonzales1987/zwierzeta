@@ -20,8 +20,12 @@
 ## Zaimplementowane
 - 2026-10-29: Pełna strona one-page: header z nawigacją + CTA „Zadzwoń", hero z animowanym nagłówkiem i zdjęciem, marquee usług, sekcja Usługi (3 karty ze zdjęciami i cenami „od"), Cennik (2 listy: wizyty/konsultacje + diagnostyka/zabiegi), Zespół (2 lekarzy, placeholderowe nazwiska), Opinie (uczciwy pusty stan — bez fałszywych recenzji), Kontakt (przycisk tel: + dane przychodni), footer. data-testid na wszystkich kluczowych elementach. Widok mobilny z menu hamburger.
 
+## Dane prawdziwe (podane 2026-10-29)
+- Nazwa: CZTERY ŁAPY (header, footer, tagline hero: „Przychodnia weterynaryjna · Chrzanów")
+- Adres: ul. Mieszka I 9c, 32-500 Chrzanów
+
 ## Placeholdery do uzupełnienia przez właściciela
-- Nazwa kliniki („Klinika VET•CORE"), nazwiska lekarzy, numer telefonu (12 345 67 89), lokalizacja/miasto, godziny, ceny, opinie klientów
+- Nazwiska lekarzy, numer telefonu (12 345 67 89), godziny, ceny, opinie klientów
 
 ## Zaimplementowane (kont.)
 - 2026-10-29: Baza Zatruć (#trujace) — wyszukiwarka „Zjadł coś, czego nie powinien?" z 35 produktami/roślinami (dane od właściciela), filtr pies/kot/wszystkie, szybkie chipy „Często sprawdzane", oznaczenia Pilne/Uwaga, stan pusty z CTA, baner nagły z przyciskiem dzwonienia. Link w nawigacji. Wyniki UKRYTE domyślnie — pokazują się dopiero po wpisaniu frazy lub wybraniu filtra/chipa (stan idle).

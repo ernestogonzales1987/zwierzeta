@@ -35,7 +35,9 @@ export const Contact = () => {
             <div>
               <span className="text-[#8da59c] block uppercase tracking-wider mb-1">Lokalizacja</span>
               <span className="text-sm font-bold text-[#e8f0ec]" data-testid="clinic-location">
-                Jedna przychodnia · miasto i dzielnica (do uzupełnienia)
+                ul. Mieszka I 9c
+                <br />
+                32-500 Chrzanów
               </span>
             </div>
             <div>

@@ -8,7 +8,7 @@ export const Hero = () => {
         <div className="lg:col-span-7">
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[.18em] text-[#34d399] mb-6">
             <span className="w-2 h-2 bg-[#34d399]"></span>
-            <span data-testid="hero-tagline">Klinika weterynaryjna dla psów i kotów</span>
+            <span data-testid="hero-tagline">Przychodnia weterynaryjna · Chrzanów</span>
           </div>
           <h1
             className="text-5xl sm:text-6xl md:text-7xl font-display uppercase tracking-tight leading-[0.92] text-balance mb-6"

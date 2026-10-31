@@ -21,7 +21,7 @@ export const Header = () => {
               <path d="M16 3L28 15L16 27L4 15L16 3Z" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
               <circle cx="16" cy="15" r="4" fill="currentColor" />
             </svg>
-            <span className="text-xl font-bold tracking-tight uppercase font-display" data-testid="brand-name">Klinika VET•CORE</span>
+            <span className="text-xl font-bold tracking-tight uppercase font-display" data-testid="brand-name">CZTERY ŁAPY</span>
           </a>
           <div className="hidden md:flex items-center gap-6 ml-8 text-xs font-mono uppercase tracking-widest text-[#8da59c]">
             {NAV.map((n) => (
