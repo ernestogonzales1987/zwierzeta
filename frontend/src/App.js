@@ -13,7 +13,7 @@ import { Footer } from "@/components/vet/Footer";
 
 const Home = () => {
   return (
-    <div className="dir-1 bg-[#0f1917] text-[#e8f0ec] antialiased min-h-screen font-sans selection:bg-[#34d399] selection:text-[#062419]">
+    <div className="dir-1 bg-[#e9f7ee] text-[#111111] antialiased min-h-screen font-sans selection:bg-[#0ea5e9] selection:text-[#ffffff]">
       <Header />
       <main>
         <Hero />

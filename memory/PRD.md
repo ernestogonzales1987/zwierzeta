@@ -15,7 +15,7 @@
 - Frontend-only landing page (React), brak backendu — strona statyczna z linkami tel:
 - Komponenty: /app/frontend/src/components/vet/{Header,Hero,Marquee,Services,Pricing,Team,Reviews,Contact,Footer}.jsx
 - Design: zatwierdzony kierunek „Ogon Vet Friendly" (dir-1) — /app/design/direction.html + /app/design_guidelines.json
-- Paleta: ciemna (bg #0f1917, akcent emerald #34d399), ostre krawędzie, font display Impact/mono, marquee, animacje wejścia
+- Paleta (zmieniona 2026-10-29 na życzenie): jasno-medyczna zieleń (bg #e9f7ee, powierzchnie #f7fcf9), czarne litery #111111, akcent pomarańcz #f97316, drugi akcent jasny niebieski #0ea5e9/#0284c7; ostre krawędzie, font display Oswald/mono, marquee, animacje wejścia
 
 ## Zaimplementowane
 - 2026-10-29: Pełna strona one-page: header z nawigacją + CTA „Zadzwoń", hero z animowanym nagłówkiem i zdjęciem, marquee usług, sekcja Usługi (3 karty ze zdjęciami i cenami „od"), Cennik (2 listy: wizyty/konsultacje + diagnostyka/zabiegi), Zespół (2 lekarzy, placeholderowe nazwiska), Opinie (uczciwy pusty stan — bez fałszywych recenzji), Kontakt (przycisk tel: + dane przychodni), footer. data-testid na wszystkich kluczowych elementach. Widok mobilny z menu hamburger.

@@ -19,14 +19,14 @@ const TEAM = [
 
 export const Team = () => {
   return (
-    <section id="zespol" className="bg-[#0f1917] text-[#e8f0ec] py-24 md:py-32 border-b border-[#1d2f2b]" data-testid="team-section">
+    <section id="zespol" className="bg-[#e9f7ee] text-[#111111] py-24 md:py-32 border-b border-[#cfe5d6]" data-testid="team-section">
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-4">
           <div>
-            <span className="text-xs font-mono uppercase tracking-widest text-[#34d399]">Lekarze prowadzący</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-[#f97316]">Lekarze prowadzący</span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-display uppercase tracking-tight mt-2 text-balance">Nasz Zespół</h2>
           </div>
-          <p className="text-sm font-mono text-[#8da59c] max-w-xs">
+          <p className="text-sm font-mono text-[#666666] max-w-xs">
             Doświadczenie, empatia i stałe podnoszenie kwalifikacji medycznych.
           </p>
         </div>
@@ -35,19 +35,19 @@ export const Team = () => {
           {TEAM.map((m) => (
             <div
               key={m.id}
-              className="bg-[#132320] border border-[#233c36] p-6 flex flex-col sm:flex-row gap-6 items-center sm:items-start"
+              className="bg-[#f7fcf9] border border-[#cfe5d6] p-6 flex flex-col sm:flex-row gap-6 items-center sm:items-start"
               data-testid={m.id}
             >
-              <figure className="w-36 h-44 flex-shrink-0 bg-[#0c1815] border border-[#1f3630] relative overflow-hidden">
+              <figure className="w-36 h-44 flex-shrink-0 bg-[#e2f3e8] border border-[#cfe5d6] relative overflow-hidden">
                 <img src={m.img} alt={m.alt} className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
-                <figcaption className="absolute bottom-0 left-0 right-0 p-2 text-[9px] font-mono uppercase text-[#34d399] bg-[#0c1815]/80">
+                <figcaption className="absolute bottom-0 left-0 right-0 p-2 text-[9px] font-mono uppercase text-[#0284c7] bg-[#e2f3e8]/90">
                   Lek. weterynarii
                 </figcaption>
               </figure>
               <div>
-                <div className="text-xs font-mono text-[#34d399] uppercase mb-1">{m.spec}</div>
+                <div className="text-xs font-mono text-[#f97316] uppercase mb-1">{m.spec}</div>
                 <h3 className="text-xl font-bold uppercase font-display mb-2">{m.name}</h3>
-                <p className="text-xs text-[#9cb5ab] leading-relaxed">{m.desc}</p>
+                <p className="text-xs text-[#444444] leading-relaxed">{m.desc}</p>
               </div>
             </div>
           ))}
