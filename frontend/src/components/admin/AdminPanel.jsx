@@ -1,4 +1,52 @@
 import { useState, useEffect } from "react";
+const PIE_COLORS = ["#f97316", "#0ea5e9", "#16a34a", "#d97706", "#dc2626", "#8b5cf6", "#0891b2", "#be185d", "#65a30d", "#0d9488"];
+
+const CityPieChart = ({ cities }) => {
+  if (!cities || cities.length === 0) {
+    return <div className="text-xs font-mono text-[#666666] py-8">Brak danych do wykresu</div>;
+  }
+  const total = cities.reduce((s, c) => s + c.count, 0);
+  let cumulative = 0;
+  const slices = cities.slice(0, 10).map((c, i) => {
+    const start = (cumulative / total) * 360;
+    cumulative += c.count;
+    const end = (cumulative / total) * 360;
+    const largeArc = end - start > 180 ? 1 : 0;
+    const x1 = 60 + 55 * Math.cos((Math.PI * (start - 90)) / 180);
+    const y1 = 60 + 55 * Math.sin((Math.PI * (start - 90)) / 180);
+    const x2 = 60 + 55 * Math.cos((Math.PI * (end - 90)) / 180);
+    const y2 = 60 + 55 * Math.sin((Math.PI * (end - 90)) / 180);
+    const d =
+      c.count === total
+        ? `M 60 5 A 55 55 0 1 1 59.99 5 Z`
+        : `M 60 60 L ${x1} ${y1} A 55 55 0 ${largeArc} 1 ${x2} ${y2} Z`;
+    return { ...c, d, color: PIE_COLORS[i % PIE_COLORS.length] };
+  });
+  return (
+    <>
+      <svg viewBox="0 0 120 120" className="w-48 h-48 flex-shrink-0" data-testid="stats-cities-pie">
+        {slices.map((s, i) => (
+          <path key={i} d={s.d} fill={s.color}>
+            <title>{`${s.city}: ${s.count}`}</title>
+          </path>
+        ))}
+      </svg>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
+        {slices.map((s, i) => (
+          <div key={i} className="flex items-center gap-2">
+            <span className="w-3 h-3 flex-shrink-0" style={{ backgroundColor: s.color }}></span>
+            <span className="text-[#444444]">{s.city}</span>
+            <span className="font-bold text-[#111111] ml-auto pl-2">
+              {s.count} ({Math.round((s.count / total) * 100)}%)
+            </span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+};
+
+
 import axios from "axios";
 import { LogOut, Save, Users, DollarSign, AlertTriangle, Plus, ArrowUp, ArrowDown, Package, Check, Camera, ZoomIn, Download, X, Trash2, BarChart3 } from "lucide-react";
 
@@ -733,6 +781,9 @@ export const AdminPanel = ({ onLogout }) => {
             <div className="bg-[#f7fcf9] border border-[#cfe5d6] overflow-x-auto" data-testid="stats-cities-table">
               <div className="p-4 border-b border-[#cfe5d6]">
                 <h3 className="text-sm font-mono uppercase tracking-widest text-[#f97316]">Odwiedziny wg miast</h3>
+              </div>
+              <div className="p-6 flex flex-col md:flex-row items-center gap-8">
+                <CityPieChart cities={stats.cities} />
               </div>
               <table className="w-full text-xs font-mono">
                 <thead>
