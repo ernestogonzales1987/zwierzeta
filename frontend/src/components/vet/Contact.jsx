@@ -2,7 +2,7 @@ import { Phone, Navigation } from "lucide-react";
 
 const MAPS_DIRECTIONS_URL =
   "https://www.google.com/maps/dir/?api=1&destination=" +
-  encodeURIComponent("ul. Mieszka I 9c, 32-500 Chrzanów");
+  encodeURIComponent("Cztery Łapy Przychodnia Weterynaryjna Sylwia Borycka, Mieszka I 9c, 32-500 Chrzanów");
 
 const MAPS_EMBED_URL =
   "https://www.google.com/maps?q=" +
