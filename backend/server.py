@@ -49,11 +49,13 @@ from fastapi import UploadFile, File, Form, HTTPException
 
 logger = logging.getLogger(__name__)
 
-# --- Emergent managed email (Resend proxy) ---
-EMAIL_BASE_URL = "https://integrations.emergentagent.com"
-EMAIL_KEY = os.environ.get("EMERGENT_EMAIL_KEY", "")
+# --- Email: własny serwer (Resend API) lub platforma Emergent (proxy) ---
+EMAIL_BASE_URL = os.environ.get("RESEND_API_KEY") and "https://api.resend.com" or "https://integrations.emergentagent.com"
+EMAIL_KEY = os.environ.get("RESEND_API_KEY") or os.environ.get("EMERGENT_EMAIL_KEY", "")
+EMAIL_KEY_HEADER = "Authorization" if os.environ.get("RESEND_API_KEY") else "X-Email-Key"
+EMAIL_KEY_VALUE = f"Bearer {EMAIL_KEY}" if os.environ.get("RESEND_API_KEY") else EMAIL_KEY
 EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "Przychodnia CZTERY ŁAPY")
-CLINIC_EMAIL = "przychodnia@4lapy.vet"
+CLINIC_EMAIL = os.environ.get("CLINIC_EMAIL", "przychodnia@4lapy.vet")
 
 _SHORTENERS = ("bit.ly", "tinyurl.com", "t.co", "is.gd", "cutt.ly", "goo.gl", "rebrand.ly")
 _CRED_ASK = ("reply with your password", "reply with the code", "send your password", "cvv",
@@ -121,12 +123,22 @@ def _assert_safe_email(subject: str, html: str) -> None:
 
 async def send_email(*, to: str, subject: str, html: str) -> str | None:
     _assert_safe_email(subject, html)
-    payload = {"to": [to], "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
+    if os.environ.get("RESEND_API_KEY"):
+        payload = {
+            "from": f"{EMAIL_FROM_NAME} <{os.environ.get('RESEND_FROM_EMAIL', 'onboarding@resend.dev')}>",
+            "to": [to],
+            "subject": subject,
+            "html": html,
+        }
+        url = f"{EMAIL_BASE_URL}/emails"
+    else:
+        payload = {"to": [to], "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
+        url = f"{EMAIL_BASE_URL}/api/v1/email/send"
     try:
         async with httpx.AsyncClient(timeout=30) as client:
             resp = await client.post(
-                f"{EMAIL_BASE_URL}/api/v1/email/send",
-                headers={"X-Email-Key": EMAIL_KEY},
+                url,
+                headers={EMAIL_KEY_HEADER: EMAIL_KEY_VALUE},
                 json=payload,
             )
         resp.raise_for_status()
