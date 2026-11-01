@@ -308,11 +308,23 @@ async def update_team(member: dict, admin: dict = Depends(get_current_admin)):
 @api_router.get("/admin/pricing")
 async def get_pricing(admin: dict = Depends(get_current_admin)):
     items = await db.pricing.find({}, {"_id": 0}).to_list(100)
+    items.sort(key=lambda x: (x.get("category", ""), x.get("order", 0)))
     return {"items": items}
 
 @api_router.put("/admin/pricing")
 async def update_pricing(item: dict, admin: dict = Depends(get_current_admin)):
     await db.pricing.update_one({"id": item["id"]}, {"$set": item}, upsert=True)
+    return {"status": "success"}
+
+# Medication orders
+@api_router.get("/admin/medication-orders")
+async def get_medication_orders(admin: dict = Depends(get_current_admin)):
+    orders = await db.medication_orders.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+    return {"orders": orders}
+
+@api_router.put("/admin/medication-orders/{order_id}/status")
+async def update_order_status(order_id: str, data: dict, admin: dict = Depends(get_current_admin)):
+    await db.medication_orders.update_one({"id": order_id}, {"$set": {"status": data["status"]}})
     return {"status": "success"}
 
 # Poisons CRUD
@@ -340,6 +352,7 @@ async def public_team():
 @api_router.get("/content/pricing")
 async def public_pricing():
     items = await db.pricing.find({}, {"_id": 0}).to_list(100)
+    items.sort(key=lambda x: x.get("order", 0))
     primary = [i for i in items if i.get("category") == "primary"]
     secondary = [i for i in items if i.get("category") == "secondary"]
     return {"primary": primary, "secondary": secondary}

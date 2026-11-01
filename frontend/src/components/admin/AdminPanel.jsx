@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { LogOut, Save, Users, DollarSign, AlertTriangle, Plus } from "lucide-react";
+import { LogOut, Save, Users, DollarSign, AlertTriangle, Plus, ArrowUp, ArrowDown, Package, Check } from "lucide-react";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -9,6 +9,7 @@ export const AdminPanel = ({ onLogout }) => {
   const [team, setTeam] = useState([]);
   const [pricing, setPricing] = useState([]);
   const [poisons, setPoisons] = useState([]);
+  const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -17,14 +18,16 @@ export const AdminPanel = ({ onLogout }) => {
 
   const loadData = async () => {
     try {
-      const [teamRes, pricingRes, poisonsRes] = await Promise.all([
+      const [teamRes, pricingRes, poisonsRes, ordersRes] = await Promise.all([
         axios.get(`${API}/admin/team`, { withCredentials: true }),
         axios.get(`${API}/admin/pricing`, { withCredentials: true }),
         axios.get(`${API}/admin/poisons`, { withCredentials: true }),
+        axios.get(`${API}/admin/medication-orders`, { withCredentials: true }),
       ]);
       setTeam(teamRes.data.members);
       setPricing(pricingRes.data.items);
       setPoisons(poisonsRes.data.items);
+      setOrders(ordersRes.data.orders);
     } catch (err) {
       console.error(err);
     } finally {
@@ -47,6 +50,26 @@ export const AdminPanel = ({ onLogout }) => {
     alert("Zapisano");
   };
 
+  const savePricingOrder = async (items) => {
+    try {
+      await Promise.all(items.map((item) => axios.put(`${API}/admin/pricing`, item, { withCredentials: true })));
+    } catch (err) {
+      console.error(err);
+      alert("Błąd zapisu kolejności");
+    }
+  };
+
+  const movePricing = (index, direction) => {
+    const updated = [...pricing];
+    const target = index + direction;
+    if (target < 0 || target >= updated.length) return;
+    if (updated[index].category !== updated[target].category) return;
+    [updated[index], updated[target]] = [updated[target], updated[index]];
+    updated.forEach((item, idx) => { item.order = idx; });
+    setPricing(updated);
+    savePricingOrder(updated);
+  };
+
   const savePoison = async (item) => {
     await axios.put(`${API}/admin/poisons`, item, { withCredentials: true });
     alert("Zapisano");
@@ -56,6 +79,17 @@ export const AdminPanel = ({ onLogout }) => {
     if (!confirm("Usunąć?")) return;
     await axios.delete(`${API}/admin/poisons/${id}`, { withCredentials: true });
     loadData();
+  };
+
+  const toggleOrderStatus = async (order) => {
+    const newStatus = order.status === "done" ? "new" : "done";
+    try {
+      await axios.put(`${API}/admin/medication-orders/${order.id}/status`, { status: newStatus }, { withCredentials: true });
+      const updated = orders.map((o) => (o.id === order.id ? { ...o, status: newStatus } : o));
+      setOrders(updated);
+    } catch (err) {
+      alert("Błąd zapisu statusu");
+    }
   };
 
   const addTeamMember = () => {
@@ -103,10 +137,11 @@ export const AdminPanel = ({ onLogout }) => {
           </button>
         </div>
 
-        <div className="flex gap-2 mb-8">
+        <div className="flex gap-2 mb-8 flex-wrap">
           {tabBtn("team", "Zespół", Users)}
           {tabBtn("pricing", "Cennik", DollarSign)}
           {tabBtn("poisons", "Baza zatruć", AlertTriangle)}
+          {tabBtn("orders", "Zamówienia leków", Package)}
         </div>
 
         {activeTab === "team" && (
@@ -181,6 +216,24 @@ export const AdminPanel = ({ onLogout }) => {
             </button>
             {pricing.map((item, i) => (
               <div key={item.id} className="bg-[#f7fcf9] border border-[#cfe5d6] p-6 flex gap-4" data-testid={`admin-pricing-${item.id}`}>
+                <div className="flex flex-col gap-1">
+                  <button
+                    onClick={() => movePricing(i, -1)}
+                    className="border border-[#b3d4bf] p-1.5 hover:border-[#f97316] hover:text-[#f97316] transition-colors"
+                    data-testid={`admin-pricing-up-${item.id}`}
+                    aria-label="Przesuń w górę"
+                  >
+                    <ArrowUp className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => movePricing(i, 1)}
+                    className="border border-[#b3d4bf] p-1.5 hover:border-[#f97316] hover:text-[#f97316] transition-colors"
+                    data-testid={`admin-pricing-down-${item.id}`}
+                    aria-label="Przesuń w dół"
+                  >
+                    <ArrowDown className="w-4 h-4" />
+                  </button>
+                </div>
                 <input
                   type="text"
                   value={item.name}
@@ -293,6 +346,60 @@ export const AdminPanel = ({ onLogout }) => {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {activeTab === "orders" && (
+          <div className="space-y-4">
+            {orders.length === 0 ? (
+              <div className="bg-[#f7fcf9] border border-dashed border-[#b3d4bf] p-10 text-center text-sm font-mono text-[#666666]" data-testid="admin-orders-empty">
+                Brak zamówień
+              </div>
+            ) : (
+              orders.map((order) => (
+                <div
+                  key={order.id}
+                  className={`bg-[#f7fcf9] border p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+                    order.status === "done" ? "border-[#b3d4bf] opacity-60" : "border-[#cfe5d6]"
+                  }`}
+                  data-testid={`admin-order-${order.id}`}
+                >
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-2">
+                      <button
+                        onClick={() => toggleOrderStatus(order)}
+                        className={`w-6 h-6 border-2 flex items-center justify-center transition-colors ${
+                          order.status === "done"
+                            ? "bg-[#f97316] border-[#f97316]"
+                            : "border-[#b3d4bf] hover:border-[#f97316]"
+                        }`}
+                        data-testid={`admin-order-toggle-${order.id}`}
+                        aria-label={order.status === "done" ? "Oznacz jako nowe" : "Oznacz jako skompletowane"}
+                      >
+                        {order.status === "done" && <Check className="w-4 h-4 text-[#ffffff]" />}
+                      </button>
+                      <div>
+                        <div className="text-sm font-bold font-display uppercase">{order.pet_name}</div>
+                        <div className="text-[10px] font-mono text-[#666666]">
+                          {new Date(order.created_at).toLocaleString("pl-PL")}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-xs font-mono text-[#444444] space-y-1">
+                      <div><strong>Opiekun:</strong> {order.owner_name}</div>
+                      <div><strong>Potrzeby:</strong> {order.needs}</div>
+                    </div>
+                  </div>
+                  <div className={`text-[10px] font-mono uppercase tracking-widest px-3 py-1.5 border ${
+                    order.status === "done"
+                      ? "border-[#b3d4bf] text-[#666666]"
+                      : "border-[#f97316] text-[#f97316] font-bold"
+                  }`}>
+                    {order.status === "done" ? "Skompletowane" : "Nowe"}
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         )}
       </div>
