@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { LogOut, Save, Users, DollarSign, AlertTriangle, Plus, ArrowUp, ArrowDown, Package, Check, Camera } from "lucide-react";
+import { LogOut, Save, Users, DollarSign, AlertTriangle, Plus, ArrowUp, ArrowDown, Package, Check, Camera, ZoomIn, Download, X } from "lucide-react";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -488,6 +488,7 @@ export const AdminPanel = ({ onLogout }) => {
 const ConsultationPhoto = ({ consultationId }) => {
   const [photoUrl, setPhotoUrl] = useState(null);
   const [error, setError] = useState(false);
+  const [enlarged, setEnlarged] = useState(false);
 
   useEffect(() => {
     const loadPhoto = async () => {
@@ -508,15 +509,79 @@ const ConsultationPhoto = ({ consultationId }) => {
     };
   }, [consultationId]);
 
+  const handleDownload = async () => {
+    try {
+      const response = await axios.get(`${API}/admin/consultations/${consultationId}/photo`, {
+        withCredentials: true,
+        responseType: "blob",
+      });
+      const url = URL.createObjectURL(response.data);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `zgloszenie-${consultationId}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      alert("Błąd pobierania zdjęcia");
+    }
+  };
+
   if (error) return <div className="text-[10px] font-mono text-[#dc2626]">Błąd ładowania zdjęcia</div>;
   if (!photoUrl) return <div className="text-[10px] font-mono text-[#666666]">Ładowanie...</div>;
 
   return (
-    <img
-      src={photoUrl}
-      alt="Zdjęcie od opiekuna"
-      className="w-full md:w-48 h-auto border border-[#cfe5d6]"
-      data-testid={`admin-consultation-photo-${consultationId}`}
-    />
+    <>
+      <div className="relative group">
+        <img
+          src={photoUrl}
+          alt="Zdjęcie od opiekuna"
+          className="w-full md:w-48 h-auto border border-[#cfe5d6] cursor-pointer"
+          data-testid={`admin-consultation-photo-${consultationId}`}
+          onClick={() => setEnlarged(true)}
+        />
+        <div className="absolute bottom-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button
+            onClick={() => setEnlarged(true)}
+            className="bg-[#f97316] text-[#ffffff] p-2 hover:bg-[#fb923c] transition-colors"
+            data-testid={`admin-consultation-zoom-${consultationId}`}
+            aria-label="Powiększ"
+          >
+            <ZoomIn className="w-4 h-4" />
+          </button>
+          <button
+            onClick={handleDownload}
+            className="bg-[#0ea5e9] text-[#ffffff] p-2 hover:bg-[#0284c7] transition-colors"
+            data-testid={`admin-consultation-download-${consultationId}`}
+            aria-label="Pobierz"
+          >
+            <Download className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {enlarged && (
+        <div
+          className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
+          onClick={() => setEnlarged(false)}
+          data-testid={`admin-consultation-modal-${consultationId}`}
+        >
+          <button
+            onClick={() => setEnlarged(false)}
+            className="absolute top-4 right-4 bg-[#f97316] text-[#ffffff] p-3 hover:bg-[#fb923c] transition-colors"
+            aria-label="Zamknij"
+          >
+            <X className="w-6 h-6" />
+          </button>
+          <img
+            src={photoUrl}
+            alt="Zdjęcie od opiekuna — powiększone"
+            className="max-w-full max-h-full object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
+    </>
   );
 };
