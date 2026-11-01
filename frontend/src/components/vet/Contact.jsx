@@ -1,4 +1,13 @@
-import { Phone } from "lucide-react";
+import { Phone, Navigation } from "lucide-react";
+
+const MAPS_DIRECTIONS_URL =
+  "https://www.google.com/maps/dir/?api=1&destination=" +
+  encodeURIComponent("ul. Mieszka I 9c, 32-500 Chrzanów");
+
+const MAPS_EMBED_URL =
+  "https://www.google.com/maps?q=" +
+  encodeURIComponent("Cztery Łapy przychodnia weterynaryjna, ul. Mieszka I 9c, 32-500 Chrzanów") +
+  "&z=16&output=embed";
 
 export const Contact = () => {
   return (
@@ -39,6 +48,25 @@ export const Contact = () => {
                 <br />
                 32-500 Chrzanów
               </span>
+              <div className="mt-4 border border-[#cfe5d6]" data-testid="clinic-map">
+                <iframe
+                  title="Mapa dojazdu — CZTERY ŁAPY, ul. Mieszka I 9c, Chrzanów"
+                  src={MAPS_EMBED_URL}
+                  className="w-full aspect-[4/3] block"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+              <a
+                href={MAPS_DIRECTIONS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-2 border border-[#b3d4bf] px-4 py-2.5 font-mono text-xs uppercase tracking-wider hover:border-[#f97316] hover:text-[#f97316] transition-colors"
+                data-testid="clinic-directions-button"
+              >
+                <Navigation className="w-4 h-4" />
+                Nawiguj do przychodni
+              </a>
             </div>
             <div>
               <span className="text-[#666666] block uppercase tracking-wider mb-1">Godziny przyjęć</span>

@@ -26,10 +26,11 @@
 
 ## Placeholdery do uzupełnienia przez właściciela
 - Nazwiska lekarzy, numer telefonu (12 345 67 89), godziny
+- Mapa Google z pinezką (CZTERY ŁAPY, Mieszka I 9c) osadzona w karcie kontaktowej + przycisk "Nawiguj do przychodni" (Google Maps directions)
 - Opinie: sekcja pokazuje 3 ZBLIŻONE do prawdziwych opinie Google (źródło: agregatory, ocena 4,8/5, 400+ opinii) + link do Google Maps; do podmiany na dosłowne cytaty z profilu Google
 
 ## Backlog
 - P0: podmiana placeholderów: telefon, nazwiska lekarzy, godziny
 - P1: dosłowne cytaty opinii Google (wymaga ręcznego skopiowania z profilu)
 - P1: interaktywny „Gdzie boli?" — wybór pies/kot + punkt ciała → usługa i cena
-- P2: mapa dojazdu, formularz umówienia wizyty
+- P2: formularz umówienia wizyty
