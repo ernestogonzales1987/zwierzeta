@@ -47,11 +47,21 @@ export const MedicationForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // Wciągnij ewentualny lek wpisany w polu "Inny lek", ale jeszcze nie dodany
+    const customInput = document.getElementById("custom-med");
+    const pendingCustom = customInput?.value.trim();
+    const effectiveMeds = pendingCustom
+      ? [...meds.filter((m) => m.name.trim()), { name: pendingCustom, dose: "", quantity: "" }]
+      : meds.filter((m) => m.name.trim());
+
+    if (effectiveMeds.length === 0) {
+      setStatus("empty");
+      return;
+    }
     setStatus("sending");
     try {
-      const medsText = meds
-        .filter((m) => m.name.trim())
-        .map((m) => `${m.name} ${m.dose ? m.dose + "mg " : ""}— ${m.quantity} blistrów`)
+      const medsText = effectiveMeds
+        .map((m) => `${m.name} ${m.dose ? m.dose + "mg " : ""}— ${m.quantity || "?"} blistrów`)
         .join("\n");
       const fd = new FormData();
       fd.append("owner_name", ownerName);
@@ -60,7 +70,8 @@ export const MedicationForm = () => {
       fd.append("needs", medsText);
       await axios.post(`${API}/medication-order`, fd);
       setStatus("success");
-    } catch {
+    } catch (err) {
+      console.error(err.response?.data || err);
       setStatus("error");
     }
   };
@@ -272,6 +283,11 @@ export const MedicationForm = () => {
               </button>
             </div>
 
+            {status === "empty" && (
+              <p className="text-xs font-mono text-[#d97706]" data-testid="med-form-empty">
+                Dodaj przynajmniej jeden lek — kliknij proponowany lek albo wpisz własny i kliknij „Dodaj".
+              </p>
+            )}
             {status === "error" && (
               <p className="text-xs font-mono text-[#dc2626]" data-testid="med-form-error">
                 {t("medForm.error")}

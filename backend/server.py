@@ -294,7 +294,7 @@ async def create_medication_order(
     owner_name: str = Form(..., min_length=2, max_length=120),
     phone: str = Form(..., min_length=9, max_length=20),
     pet_name: str = Form(..., min_length=1, max_length=80),
-    needs: str = Form(..., min_length=3, max_length=3000),
+    needs: str = Form("", max_length=3000),
 ):
     await db.medication_orders.insert_one({
         "id": str(uuid.uuid4()),
@@ -310,7 +310,7 @@ async def create_medication_order(
             f'<p><strong>Opiekun:</strong> {escape(owner_name)}<br>'
             f'<strong>Telefon:</strong> {escape(phone)}<br>'
             f'<strong>Zwierzak:</strong> {escape(pet_name)}</p>'
-            f'<p><strong>Potrzeby:</strong><br>{escape(needs).replace(chr(10), "<br>")}</p>'
+            f'<p><strong>Potrzeby:</strong><br>{escape(needs).replace(chr(10), "<br>") if needs.strip() else "(brak)"}</p>'
             f'<p style="font-size:12px;color:#888">Wysłano z formularza zamówienia leków na stronie przychodni CZTERY ŁAPY.</p>'
             f'</td></tr></table>')
     await send_email(to=CLINIC_EMAIL, subject="przygotowanie/zamówienie leków", html=html)
