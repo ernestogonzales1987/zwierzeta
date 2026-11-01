@@ -2,34 +2,30 @@ import { useLanguage } from "@/i18n/LanguageContext";
 
 const FemaleIcon = () => (
   <svg viewBox="0 0 120 120" className="absolute inset-0 w-full h-full" fill="none">
-    <circle cx="60" cy="60" r="58" fill="#e2f3e8" />
-    <circle cx="60" cy="44" r="22" fill="#f9d9c4" />
-    <path d="M38 40 Q38 18 60 18 Q82 18 82 40 L82 52 Q76 30 60 30 Q44 30 38 52 Z" fill="#5b3a1e" />
-    <path d="M30 120 Q30 82 60 82 Q90 82 90 120 Z" fill="#0ea5e9" />
-    <path d="M52 82 L60 98 L68 82" stroke="#f7fcf9" strokeWidth="3" fill="none" />
-    <circle cx="52" cy="42" r="2.5" fill="#111" />
-    <circle cx="68" cy="42" r="2.5" fill="#111" />
-    <path d="M54 52 Q60 56 66 52" stroke="#111" strokeWidth="2" fill="none" strokeLinecap="round" />
-    <path d="M38 44 Q34 58 38 68" stroke="#5b3a1e" strokeWidth="6" fill="none" strokeLinecap="round" />
-    <path d="M82 44 Q86 58 82 68" stroke="#5b3a1e" strokeWidth="6" fill="none" strokeLinecap="round" />
-    <path d="M48 96 Q60 104 72 96" stroke="#f7fcf9" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.6" />
-    <circle cx="60" cy="92" r="7" stroke="#f7fcf9" strokeWidth="2.5" fill="none" />
+    <path d="M60 12 C40 12 28 28 28 48 L28 70 C28 82 32 92 38 98 L38 78 C38 68 42 58 60 58 C78 58 82 68 82 78 L82 98 C88 92 92 82 92 70 L92 48 C92 28 80 12 60 12 Z" stroke="#111111" strokeWidth="3" fill="none" />
+    <circle cx="60" cy="46" r="22" stroke="#111111" strokeWidth="3" fill="#f7fcf9" />
+    <path d="M38 40 Q42 24 60 24 Q78 24 82 40" stroke="#111111" strokeWidth="3" fill="none" />
+    <path d="M30 118 Q30 80 60 80 Q90 80 90 118 Z" stroke="#111111" strokeWidth="3" fill="#f7fcf9" />
+    <path d="M48 80 L60 98 L72 80" stroke="#111111" strokeWidth="3" fill="none" />
+    <path d="M44 96 Q52 106 52 114" stroke="#111111" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+    <path d="M76 96 Q68 106 68 114" stroke="#111111" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+    <circle cx="52" cy="114" r="4" stroke="#111111" strokeWidth="2.5" fill="#f7fcf9" />
+    <circle cx="68" cy="114" r="4" stroke="#111111" strokeWidth="2.5" fill="#f7fcf9" />
+    <path d="M52 114 Q60 120 68 114" stroke="#111111" strokeWidth="2.5" fill="none" strokeLinecap="round" />
   </svg>
 );
 
 const MaleIcon = () => (
   <svg viewBox="0 0 120 120" className="absolute inset-0 w-full h-full" fill="none">
-    <circle cx="60" cy="60" r="58" fill="#e2f3e8" />
-    <circle cx="60" cy="44" r="22" fill="#f0c8a8" />
-    <path d="M38 38 Q40 20 60 20 Q80 20 82 38 L82 44 Q74 26 60 26 Q46 26 38 44 Z" fill="#2b2b2b" />
-    <path d="M30 120 Q30 82 60 82 Q90 82 90 120 Z" fill="#f97316" />
-    <path d="M52 82 L60 98 L68 82" stroke="#f7fcf9" strokeWidth="3" fill="none" />
-    <circle cx="52" cy="42" r="2.5" fill="#111" />
-    <circle cx="68" cy="42" r="2.5" fill="#111" />
-    <path d="M46 50 Q60 60 74 50 L74 58 Q60 70 46 58 Z" fill="#2b2b2b" opacity="0.25" />
-    <path d="M54 52 Q60 56 66 52" stroke="#111" strokeWidth="2" fill="none" strokeLinecap="round" />
-    <path d="M48 96 Q60 104 72 96" stroke="#f7fcf9" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.6" />
-    <circle cx="60" cy="92" r="7" stroke="#f7fcf9" strokeWidth="2.5" fill="none" />
+    <circle cx="60" cy="46" r="22" stroke="#111111" strokeWidth="3" fill="#f7fcf9" />
+    <path d="M38 44 Q36 20 60 20 Q84 20 82 44 Q74 26 60 26 Q46 26 38 44 Z" stroke="#111111" strokeWidth="3" fill="none" />
+    <path d="M30 118 Q30 80 60 80 Q90 80 90 118 Z" stroke="#111111" strokeWidth="3" fill="#f7fcf9" />
+    <path d="M48 80 L60 98 L72 80" stroke="#111111" strokeWidth="3" fill="none" />
+    <path d="M44 96 Q52 106 52 114" stroke="#111111" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+    <path d="M76 96 Q68 106 68 114" stroke="#111111" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+    <circle cx="52" cy="114" r="4" stroke="#111111" strokeWidth="2.5" fill="#f7fcf9" />
+    <circle cx="68" cy="114" r="4" stroke="#111111" strokeWidth="2.5" fill="#f7fcf9" />
+    <path d="M52 114 Q60 120 68 114" stroke="#111111" strokeWidth="2.5" fill="none" strokeLinecap="round" />
   </svg>
 );
 
@@ -63,9 +59,9 @@ export const Team = () => {
                 className="bg-[#f7fcf9] border border-[#cfe5d6] p-6 flex flex-col sm:flex-row gap-6 items-center sm:items-start"
                 data-testid={m.id}
               >
-                <figure className="w-36 h-44 flex-shrink-0 bg-[#e2f3e8] border border-[#cfe5d6] relative overflow-hidden">
-                  <div className="absolute inset-0 flex items-center justify-center p-4">
-                    <div className="relative w-28 h-28">
+                <figure className="w-36 h-44 flex-shrink-0 bg-[#f7fcf9] border border-[#cfe5d6] relative overflow-hidden">
+                  <div className="absolute inset-0 flex items-center justify-center p-6">
+                    <div className="relative w-24 h-24">
                       <Icon />
                     </div>
                   </div>
