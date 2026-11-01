@@ -19,6 +19,57 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
+# --- Admin auth (JWT) ---
+import bcrypt
+import jwt as pyjwt
+from datetime import timedelta
+from fastapi import Request, Response
+
+JWT_ALGORITHM = "HS256"
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+def verify_password(plain: str, hashed: str) -> bool:
+    return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+
+def create_access_token(email: str) -> str:
+    payload = {"sub": email, "exp": datetime.now(timezone.utc) + timedelta(hours=12), "type": "access"}
+    return pyjwt.encode(payload, os.environ["JWT_SECRET"], algorithm=JWT_ALGORITHM)
+
+async def get_current_admin(request: Request) -> dict:
+    from fastapi import HTTPException
+    token = request.cookies.get("access_token")
+    if not token:
+        auth = request.headers.get("Authorization", "")
+        if auth.startswith("Bearer "):
+            token = auth[7:]
+    if not token:
+        raise HTTPException(status_code=401, detail="Brak autoryzacji")
+    try:
+        payload = pyjwt.decode(token, os.environ["JWT_SECRET"], algorithms=[JWT_ALGORITHM])
+        if payload.get("type") != "access":
+            raise HTTPException(status_code=401, detail="Nieprawidłowy token")
+        return {"email": payload["sub"]}
+    except pyjwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token wygasł")
+    except pyjwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Nieprawidłowy token")
+
+async def seed_admin():
+    from fastapi import Depends
+    admin_email = os.environ.get("ADMIN_EMAIL", "admin@4lapy.vet")
+    admin_password = os.environ.get("ADMIN_PASSWORD", "cztery-lapy-2025")
+    existing = await db.users.find_one({"email": admin_email})
+    if not existing:
+        await db.users.insert_one({
+            "email": admin_email,
+            "password_hash": hash_password(admin_password),
+            "role": "admin",
+            "created_at": datetime.now(timezone.utc)
+        })
+
+
 # Create the main app without a prefix
 app = FastAPI()
 
@@ -220,6 +271,87 @@ async def create_medication_order(
     await send_email(to=CLINIC_EMAIL, subject="przygotowanie/zamówienie leków", html=html)
     return {"status": "success"}
 
+# --- Admin endpoints ---
+from fastapi import Depends
+
+@api_router.post("/auth/login")
+async def admin_login(response: Response, email: str = Form(...), password: str = Form(...)):
+    email = email.lower()
+    user = await db.users.find_one({"email": email})
+    if not user or not verify_password(password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Nieprawidłowy e-mail lub hasło")
+    token = create_access_token(email)
+    response.set_cookie(key="access_token", value=token, httponly=True, secure=True, samesite="none", max_age=43200, path="/")
+    return {"status": "success", "email": email}
+
+@api_router.post("/auth/logout")
+async def admin_logout(response: Response):
+    response.delete_cookie("access_token", path="/")
+    return {"status": "success"}
+
+@api_router.get("/auth/me")
+async def get_me(admin: dict = Depends(get_current_admin)):
+    return admin
+
+# Team CRUD
+@api_router.get("/admin/team")
+async def get_team(admin: dict = Depends(get_current_admin)):
+    members = await db.team.find({}, {"_id": 0}).to_list(100)
+    return {"members": members}
+
+@api_router.put("/admin/team")
+async def update_team(member: dict, admin: dict = Depends(get_current_admin)):
+    await db.team.update_one({"id": member["id"]}, {"$set": member}, upsert=True)
+    return {"status": "success"}
+
+# Pricing CRUD
+@api_router.get("/admin/pricing")
+async def get_pricing(admin: dict = Depends(get_current_admin)):
+    items = await db.pricing.find({}, {"_id": 0}).to_list(100)
+    return {"items": items}
+
+@api_router.put("/admin/pricing")
+async def update_pricing(item: dict, admin: dict = Depends(get_current_admin)):
+    await db.pricing.update_one({"id": item["id"]}, {"$set": item}, upsert=True)
+    return {"status": "success"}
+
+# Poisons CRUD
+@api_router.get("/admin/poisons")
+async def get_poisons(admin: dict = Depends(get_current_admin)):
+    items = await db.poisons.find({}, {"_id": 0}).to_list(100)
+    return {"items": items}
+
+@api_router.put("/admin/poisons")
+async def update_poison(item: dict, admin: dict = Depends(get_current_admin)):
+    await db.poisons.update_one({"id": item["id"]}, {"$set": item}, upsert=True)
+    return {"status": "success"}
+
+@api_router.delete("/admin/poisons/{poison_id}")
+async def delete_poison(poison_id: str, admin: dict = Depends(get_current_admin)):
+    await db.poisons.delete_one({"id": poison_id})
+    return {"status": "success"}
+
+# --- Public content endpoints (site reads live data) ---
+@api_router.get("/content/team")
+async def public_team():
+    members = await db.team.find({}, {"_id": 0}).sort("id", 1).to_list(100)
+    return {"members": members}
+
+@api_router.get("/content/pricing")
+async def public_pricing():
+    items = await db.pricing.find({}, {"_id": 0}).to_list(100)
+    primary = [i for i in items if i.get("category") == "primary"]
+    secondary = [i for i in items if i.get("category") == "secondary"]
+    return {"primary": primary, "secondary": secondary}
+
+@api_router.get("/content/poisons")
+async def public_poisons():
+    items = await db.poisons.find({}, {"_id": 0}).to_list(200)
+    return {"items": items}
+
+
+
+
 
 @api_router.get("/")
 async def root():
@@ -270,3 +402,8 @@ logger = logging.getLogger(__name__)
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
+
+@app.on_event("startup")
+async def startup_db_client():
+    await db.users.create_index("email", unique=True)
+    await seed_admin()

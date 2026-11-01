@@ -15,6 +15,7 @@ import { Reviews } from "@/components/vet/Reviews";
 import { Contact } from "@/components/vet/Contact";
 import { Footer } from "@/components/vet/Footer";
 import { AdvicePage } from "@/components/vet/AdvicePage";
+import { Admin } from "@/components/admin/Admin";
 
 const Home = () => {
   return (
@@ -46,6 +47,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/poradnik" element={<AdvicePage />} />
+            <Route path="/admin" element={<Admin />} />
           </Routes>
         </BrowserRouter>
       </LanguageProvider>

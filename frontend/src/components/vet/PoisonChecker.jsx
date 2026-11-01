@@ -1,29 +1,39 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Search, Phone, AlertTriangle, AlertCircle } from "lucide-react";
 import { POISONS, POPULAR } from "./poisonData";
 import { useLanguage } from "@/i18n/LanguageContext";
+import axios from "axios";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export const PoisonChecker = () => {
   const { t, lang } = useLanguage();
   const [query, setQuery] = useState("");
   const [pet, setPet] = useState("wszystkie");
+  const [allPoisons, setAllPoisons] = useState(POISONS);
+
+  useEffect(() => {
+    axios.get(`${API}/content/poisons`)
+      .then(({ data }) => { if (data.items?.length) setAllPoisons(data.items); })
+      .catch(() => {});
+  }, []);
 
   const active = query.trim() !== "" || pet !== "wszystkie";
 
   const results = useMemo(() => {
     if (query.trim() === "" && pet === "wszystkie") return [];
     const q = query.trim().toLowerCase();
-    return POISONS.filter((p) => {
+    return allPoisons.filter((p) => {
       const matchesPet = pet === "wszystkie" || p.pets === pet || p.pets === "oba";
       const matchesQuery =
         q === "" ||
         p.name.toLowerCase().includes(q) ||
         p.note.toLowerCase().includes(q) ||
-        p.nameEn.toLowerCase().includes(q) ||
-        p.noteEn.toLowerCase().includes(q);
+        (p.nameEn && p.nameEn.toLowerCase().includes(q)) ||
+        (p.noteEn && p.noteEn.toLowerCase().includes(q));
       return matchesPet && matchesQuery;
     });
-  }, [query, pet]);
+  }, [query, pet, allPoisons]);
 
   const FILTERS = [
     { key: "wszystkie", label: t("poison.filters.wszystkie") },

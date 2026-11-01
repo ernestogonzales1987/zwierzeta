@@ -1,4 +1,8 @@
 import { useLanguage } from "@/i18n/LanguageContext";
+import { useState, useEffect } from "react";
+import axios from "axios";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const PriceList = ({ title, items, testId }) => (
   <div className="bg-[#e9f7ee] border border-[#cfe5d6] p-6 sm:p-8" data-testid={testId}>
@@ -21,6 +25,17 @@ const PriceList = ({ title, items, testId }) => (
 
 export const Pricing = () => {
   const { t } = useLanguage();
+  const [primary, setPrimary] = useState(t("pricing.primary"));
+  const [secondary, setSecondary] = useState(t("pricing.secondary"));
+
+  useEffect(() => {
+    axios.get(`${API}/content/pricing`)
+      .then(({ data }) => {
+        if (data.primary?.length) setPrimary(data.primary);
+        if (data.secondary?.length) setSecondary(data.secondary);
+      })
+      .catch(() => {});
+  }, []);
 
   return (
     <section id="cennik" className="bg-[#f7fcf9] text-[#111111] py-12 md:py-16 border-b border-[#cfe5d6]" data-testid="pricing-section">
@@ -33,8 +48,8 @@ export const Pricing = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <PriceList title={t("pricing.primaryTitle")} items={t("pricing.primary")} testId="price-list-primary" />
-          <PriceList title={t("pricing.secondaryTitle")} items={t("pricing.secondary")} testId="price-list-secondary" />
+          <PriceList title={t("pricing.primaryTitle")} items={primary} testId="price-list-primary" />
+          <PriceList title={t("pricing.secondaryTitle")} items={secondary} testId="price-list-secondary" />
         </div>
       </div>
     </section>
