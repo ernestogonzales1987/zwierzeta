@@ -244,7 +244,7 @@ export const MedicationForm = () => {
                       value={med.quantity}
                       onChange={(e) => updateMed(index, "quantity", e.target.value)}
                       placeholder="Ilość blistrów"
-                      className={`${inputCls} w-40`}
+                      className={`${inputCls} w-1/5 text-right`}
                       data-testid={`med-quantity-${index}`}
                     />
                     {meds.length > 1 && (
