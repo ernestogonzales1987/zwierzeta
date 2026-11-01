@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { LogOut, Save, Users, DollarSign, AlertTriangle } from "lucide-react";
+import { LogOut, Save, Users, DollarSign, AlertTriangle, Plus } from "lucide-react";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -58,6 +58,21 @@ export const AdminPanel = ({ onLogout }) => {
     loadData();
   };
 
+  const addTeamMember = () => {
+    const newId = `team-${Date.now()}`;
+    setTeam([...team, { id: newId, name: "", spec: "", desc: "", image: "female" }]);
+  };
+
+  const addPricingItem = () => {
+    const newId = `p-${Date.now()}`;
+    setPricing([...pricing, { id: newId, name: "", price: "", category: "primary" }]);
+  };
+
+  const addPoison = () => {
+    const newId = `poison-${Date.now()}`;
+    setPoisons([...poisons, { id: newId, name: "", nameEn: "", note: "", noteEn: "", pets: "oba", severity: "uwaga" }]);
+  };
+
   if (loading) return <div className="min-h-screen bg-[#e9f7ee] flex items-center justify-center">Ładowanie...</div>;
 
   const tabBtn = (key, label, Icon) => (
@@ -96,6 +111,14 @@ export const AdminPanel = ({ onLogout }) => {
 
         {activeTab === "team" && (
           <div className="space-y-4">
+            <button
+              onClick={addTeamMember}
+              className="inline-flex items-center gap-2 border-2 border-dashed border-[#b3d4bf] px-6 py-3 font-mono text-xs uppercase tracking-wider hover:border-[#f97316] hover:text-[#f97316] transition-colors"
+              data-testid="admin-team-add"
+            >
+              <Plus className="w-4 h-4" />
+              Dodaj nowego lekarza
+            </button>
             {team.map((m, i) => (
               <div key={m.id} className="bg-[#f7fcf9] border border-[#cfe5d6] p-6" data-testid={`admin-team-${m.id}`}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -148,6 +171,14 @@ export const AdminPanel = ({ onLogout }) => {
 
         {activeTab === "pricing" && (
           <div className="space-y-4">
+            <button
+              onClick={addPricingItem}
+              className="inline-flex items-center gap-2 border-2 border-dashed border-[#b3d4bf] px-6 py-3 font-mono text-xs uppercase tracking-wider hover:border-[#f97316] hover:text-[#f97316] transition-colors"
+              data-testid="admin-pricing-add"
+            >
+              <Plus className="w-4 h-4" />
+              Dodaj nową pozycję
+            </button>
             {pricing.map((item, i) => (
               <div key={item.id} className="bg-[#f7fcf9] border border-[#cfe5d6] p-6 flex gap-4" data-testid={`admin-pricing-${item.id}`}>
                 <input
@@ -187,6 +218,14 @@ export const AdminPanel = ({ onLogout }) => {
 
         {activeTab === "poisons" && (
           <div className="space-y-4">
+            <button
+              onClick={addPoison}
+              className="inline-flex items-center gap-2 border-2 border-dashed border-[#b3d4bf] px-6 py-3 font-mono text-xs uppercase tracking-wider hover:border-[#f97316] hover:text-[#f97316] transition-colors"
+              data-testid="admin-poisons-add"
+            >
+              <Plus className="w-4 h-4" />
+              Dodaj nową substancję
+            </button>
             {poisons.map((item, i) => (
               <div key={item.id} className="bg-[#f7fcf9] border border-[#cfe5d6] p-6" data-testid={`admin-poison-${item.id}`}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">

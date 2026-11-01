@@ -30,7 +30,7 @@
 - Opinie: sekcja pokazuje 3 ZBLIŻONE do prawdziwych opinie Google (źródło: agregatory, ocena 4,8/5, 400+ opinii) + link do Google Maps; do podmiany na dosłowne cytaty z profilu Google
 
 ## Zaimplementowane (kont.)
-- 2026-11-01: Panel administracyjny /admin (login: admin@4lapy.vet) — edycja lekarzy, cennika, bazy zatruć z zapisem do MongoDB; strona publiczna czyta dane z API (/api/content/*)
+- 2026-11-01: Panel administracyjny /admin + przyciski „Dodaj nowego" we wszystkich zakładkach (login: admin@4lapy.vet) — edycja lekarzy, cennika, bazy zatruć z zapisem do MongoDB; strona publiczna czyta dane z API (/api/content/*)
 - 2026-11-01: Przygotowana paczka instalacyjna na własny serwer: /app/cztery-lapy-strona.tar.gz (kod + INSTALL.md + mongodb-export.tar.gz); backend obsługuje własne konto Resend (RESEND_API_KEY w .env)
 - 2026-11-01: Zmniejszone odstępy pionowe sekcji o połowę (py-24/32 → py-12/16, hero py-20/28 → py-10/14)
 - 2026-11-01: Przełącznik języka PL/EN (cała strona + podstrona poradnika); podstrona /poradnik z linkami do artykułów (lista w /app/frontend/src/articlesData.js); formularz zamówienia leków (#leki) → e-mail na przychodnia@4lapy.vet, temat "przygotowanie/zamówienie leków" (POST /api/medication-order)
