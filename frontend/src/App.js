@@ -1,5 +1,7 @@
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { useEffect } from "react";
+import axios from "axios";
 import { LanguageProvider } from "@/i18n/LanguageContext";
 import { Header } from "@/components/vet/Header";
 import { Hero } from "@/components/vet/Hero";
@@ -38,11 +40,23 @@ const Home = () => {
   );
 };
 
+const TrackBeacon = () => {
+  const location = useLocation();
+  useEffect(() => {
+    if (location.pathname.startsWith("/admin")) return;
+    axios
+      .post(`${process.env.REACT_APP_BACKEND_URL}/api/track`, { path: location.pathname })
+      .catch(() => {});
+  }, [location.pathname]);
+  return null;
+};
+
 function App() {
   return (
     <div className="App">
       <LanguageProvider>
         <BrowserRouter>
+          <TrackBeacon />
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/poradnik" element={<AdvicePage />} />

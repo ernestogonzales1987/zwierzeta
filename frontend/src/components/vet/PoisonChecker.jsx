@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
-import { Search, Phone, AlertTriangle, AlertCircle } from "lucide-react";
+import { Search, Phone, AlertTriangle, AlertCircle, Info } from "lucide-react";
 import { POISONS, POPULAR } from "./poisonData";
 import { useLanguage } from "@/i18n/LanguageContext";
 import axios from "axios";
@@ -145,6 +145,11 @@ export const PoisonChecker = () => {
                         <span className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#dc2626] whitespace-nowrap">
                           <AlertTriangle className="w-3.5 h-3.5" />
                           {t("poison.pilne")}
+                        </span>
+                      ) : p.severity === "niskie" ? (
+                        <span className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#16a34a] whitespace-nowrap">
+                          <Info className="w-3.5 h-3.5" />
+                          {t("poison.niskie")}
                         </span>
                       ) : (
                         <span className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#d97706] whitespace-nowrap">

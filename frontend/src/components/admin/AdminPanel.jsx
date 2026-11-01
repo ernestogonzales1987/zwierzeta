@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { LogOut, Save, Users, DollarSign, AlertTriangle, Plus, ArrowUp, ArrowDown, Package, Check, Camera, ZoomIn, Download, X } from "lucide-react";
+import { LogOut, Save, Users, DollarSign, AlertTriangle, Plus, ArrowUp, ArrowDown, Package, Check, Camera, ZoomIn, Download, X, Trash2, BarChart3 } from "lucide-react";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -11,6 +11,7 @@ export const AdminPanel = ({ onLogout }) => {
   const [poisons, setPoisons] = useState([]);
   const [orders, setOrders] = useState([]);
   const [consultations, setConsultations] = useState([]);
+  const [stats, setStats] = useState({ visits: [], days: [], cities: [], systems: [] });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -19,18 +20,23 @@ export const AdminPanel = ({ onLogout }) => {
 
   const loadData = async () => {
     try {
-      const [teamRes, pricingRes, poisonsRes, ordersRes, consultationsRes] = await Promise.all([
+      const [teamRes, pricingRes, poisonsRes, ordersRes, consultationsRes, visitsRes, dailyRes, citiesRes, osRes] = await Promise.all([
         axios.get(`${API}/admin/team`, { withCredentials: true }),
         axios.get(`${API}/admin/pricing`, { withCredentials: true }),
         axios.get(`${API}/admin/poisons`, { withCredentials: true }),
         axios.get(`${API}/admin/medication-orders`, { withCredentials: true }),
         axios.get(`${API}/admin/consultations`, { withCredentials: true }),
+        axios.get(`${API}/admin/stats/visits`, { withCredentials: true }),
+        axios.get(`${API}/admin/stats/daily`, { withCredentials: true }),
+        axios.get(`${API}/admin/stats/cities`, { withCredentials: true }),
+        axios.get(`${API}/admin/stats/os`, { withCredentials: true }),
       ]);
       setTeam(teamRes.data.members);
       setPricing(pricingRes.data.items);
       setPoisons(poisonsRes.data.items);
       setOrders(ordersRes.data.orders);
       setConsultations(consultationsRes.data.consultations);
+      setStats({ visits: visitsRes.data.visits, days: dailyRes.data.days, cities: citiesRes.data.cities, systems: osRes.data.systems });
     } catch (err) {
       console.error(err);
     } finally {
@@ -108,6 +114,48 @@ export const AdminPanel = ({ onLogout }) => {
     }
   };
 
+  const deleteOrder = async (id) => {
+    if (!confirm("Usunąć to zamówienie?")) return;
+    try {
+      await axios.delete(`${API}/admin/medication-orders/${id}`, { withCredentials: true });
+      setOrders(orders.filter((o) => o.id !== id));
+    } catch {
+      alert("Błąd usuwania");
+    }
+  };
+
+  const deleteConsultation = async (id) => {
+    if (!confirm("Usunąć to zgłoszenie wraz ze zdjęciem?")) return;
+    try {
+      await axios.delete(`${API}/admin/consultations/${id}`, { withCredentials: true });
+      setConsultations(consultations.filter((c) => c.id !== id));
+    } catch {
+      alert("Błąd usuwania");
+    }
+  };
+
+  const purgeOrders = async () => {
+    if (!confirm("Usunąć WSZYSTKIE skompletowane zamówienia?")) return;
+    try {
+      const { data } = await axios.post(`${API}/admin/medication-orders/purge`, {}, { withCredentials: true });
+      setOrders(orders.filter((o) => o.status !== "done"));
+      alert(`Usunięto: ${data.deleted}`);
+    } catch {
+      alert("Błąd usuwania");
+    }
+  };
+
+  const purgeConsultations = async () => {
+    if (!confirm("Usunąć WSZYSTKIE sprawdzone zgłoszenia wraz ze zdjęciami?")) return;
+    try {
+      const { data } = await axios.post(`${API}/admin/consultations/purge`, {}, { withCredentials: true });
+      setConsultations(consultations.filter((c) => c.status !== "done"));
+      alert(`Usunięto: ${data.deleted}`);
+    } catch {
+      alert("Błąd usuwania");
+    }
+  };
+
   const addTeamMember = () => {
     const newId = `team-${Date.now()}`;
     setTeam([...team, { id: newId, name: "", spec: "", desc: "", image: "female" }]);
@@ -159,6 +207,7 @@ export const AdminPanel = ({ onLogout }) => {
           {tabBtn("poisons", "Baza zatruć", AlertTriangle)}
           {tabBtn("orders", "Zamówienia leków", Package)}
           {tabBtn("consultations", "Zgłoszenia", Camera)}
+          {tabBtn("stats", "Statystyki", BarChart3)}
         </div>
 
         {activeTab === "team" && (
@@ -344,6 +393,32 @@ export const AdminPanel = ({ onLogout }) => {
                     placeholder="Notes (EN)"
                   />
                 </div>
+                <div className="flex items-center gap-3 mb-4" data-testid={`admin-poison-severity-${item.id}`}>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-[#666666]">Poziom niebezpieczeństwa:</span>
+                  {[
+                    { key: "pilne", color: "#dc2626", label: "Czerwony — pilne" },
+                    { key: "uwaga", color: "#d97706", label: "Żółty — uwaga" },
+                    { key: "niskie", color: "#16a34a", label: "Zielony — niskie" },
+                  ].map((s) => (
+                    <button
+                      key={s.key}
+                      type="button"
+                      title={s.label}
+                      aria-label={s.label}
+                      onClick={() => {
+                        const updated = [...poisons];
+                        updated[i] = { ...updated[i], severity: s.key };
+                        setPoisons(updated);
+                        savePoison(updated[i]);
+                      }}
+                      className={`w-7 h-7 rounded-full border-2 transition-all ${
+                        item.severity === s.key ? "scale-110 border-[#111111]" : "border-transparent opacity-40 hover:opacity-100"
+                      }`}
+                      style={{ backgroundColor: s.color }}
+                      data-testid={`admin-poison-severity-${s.key}-${item.id}`}
+                    />
+                  ))}
+                </div>
                 <div className="flex gap-4">
                   <button
                     onClick={() => savePoison(item)}
@@ -374,6 +449,16 @@ export const AdminPanel = ({ onLogout }) => {
               </div>
             ) : (
               <div className="bg-[#f7fcf9] border border-[#cfe5d6] overflow-x-auto" data-testid="admin-orders-table">
+                <div className="flex justify-end p-3 border-b border-[#cfe5d6]">
+                  <button
+                    onClick={purgeOrders}
+                    className="inline-flex items-center gap-2 border border-[#dc2626] text-[#dc2626] px-4 py-2 font-mono text-xs uppercase tracking-wider hover:bg-[#dc2626] hover:text-[#ffffff] transition-colors"
+                    data-testid="admin-orders-purge"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    Usuń skompletowane
+                  </button>
+                </div>
                 <table className="w-full text-xs font-mono">
                   <thead>
                     <tr className="border-b border-[#cfe5d6] text-[10px] uppercase tracking-widest text-[#666666] text-left">
@@ -386,6 +471,7 @@ export const AdminPanel = ({ onLogout }) => {
                       <th className="p-4">Dawka</th>
                       <th className="p-4">Ilość</th>
                       <th className="p-4 text-right">Status</th>
+                      <th className="p-4 w-10"></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -458,6 +544,16 @@ export const AdminPanel = ({ onLogout }) => {
                               {order.status === "done" ? "Skompletowane" : "Nowe"}
                             </span>
                           </td>
+                          <td className="p-4">
+                            <button
+                              onClick={() => deleteOrder(order.id)}
+                              className="text-[#666666] hover:text-[#dc2626] transition-colors"
+                              data-testid={`admin-order-delete-${order.id}`}
+                              aria-label="Usuń zamówienie"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </td>
                         </tr>
                       );
                     })}
@@ -470,6 +566,18 @@ export const AdminPanel = ({ onLogout }) => {
 
         {activeTab === "consultations" && (
           <div className="space-y-4">
+            {consultations.length > 0 && (
+              <div className="flex justify-end">
+                <button
+                  onClick={purgeConsultations}
+                  className="inline-flex items-center gap-2 border border-[#dc2626] text-[#dc2626] px-4 py-2 font-mono text-xs uppercase tracking-wider hover:bg-[#dc2626] hover:text-[#ffffff] transition-colors"
+                  data-testid="admin-consultations-purge"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Usuń sprawdzone
+                </button>
+              </div>
+            )}
             {consultations.length === 0 ? (
               <div className="bg-[#f7fcf9] border border-dashed border-[#b3d4bf] p-10 text-center text-sm font-mono text-[#666666]" data-testid="admin-consultations-empty">
                 Brak zgłoszeń
@@ -521,7 +629,15 @@ export const AdminPanel = ({ onLogout }) => {
                       </div>
                     )}
                   </div>
-                  <div className="mt-4 flex justify-end">
+                  <div className="mt-4 flex justify-between items-center">
+                    <button
+                      onClick={() => deleteConsultation(consultation.id)}
+                      className="inline-flex items-center gap-1.5 text-[#666666] hover:text-[#dc2626] transition-colors font-mono text-[10px] uppercase tracking-widest"
+                      data-testid={`admin-consultation-delete-${consultation.id}`}
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      Usuń
+                    </button>
                     <div className={`text-[10px] font-mono uppercase tracking-widest px-3 py-1.5 border ${
                       consultation.status === "done"
                         ? "border-[#b3d4bf] text-[#666666]"
@@ -533,6 +649,116 @@ export const AdminPanel = ({ onLogout }) => {
                 </div>
               ))
             )}
+          </div>
+        )}
+
+        {activeTab === "stats" && (
+          <div className="space-y-6" data-testid="admin-stats">
+            <div className="bg-[#f7fcf9] border border-[#cfe5d6] p-6" data-testid="stats-daily-chart">
+              <h3 className="text-sm font-mono uppercase tracking-widest text-[#f97316] mb-6">Odwiedziny dzienne — ostatnie 14 dni</h3>
+              <div className="flex items-end gap-2 h-40">
+                {stats.days.map((d) => {
+                  const max = Math.max(...stats.days.map((x) => x.count), 1);
+                  const height = d.count === 0 ? 4 : Math.max(8, Math.round((d.count / max) * 100));
+                  return (
+                    <div key={d.date} className="flex-1 flex flex-col items-center gap-1 min-w-0">
+                      <span className="text-[10px] font-mono font-bold text-[#111111]">{d.count || ""}</span>
+                      <div
+                        className={`w-full ${d.count > 0 ? "bg-[#f97316]" : "bg-[#ddf0e4]"}`}
+                        style={{ height: `${height}%` }}
+                        title={`${d.date}: ${d.count}`}
+                      ></div>
+                      <span className="text-[9px] font-mono text-[#666666] truncate w-full text-center">{d.date.slice(5)}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="bg-[#f7fcf9] border border-[#cfe5d6] p-6" data-testid="stats-os-chart">
+              <h3 className="text-sm font-mono uppercase tracking-widest text-[#f97316] mb-6">Systemy — liczba połączeń</h3>
+              <div className="space-y-3">
+                {stats.systems.map((s) => {
+                  const max = Math.max(...stats.systems.map((x) => x.count), 1);
+                  const width = Math.max(2, Math.round((s.count / max) * 100));
+                  return (
+                    <div key={s.os} className="flex items-center gap-3">
+                      <span className="w-24 text-xs font-mono text-[#444444] text-right">{s.os}</span>
+                      <div className="flex-1 bg-[#ddf0e4] h-6 relative">
+                        <div className="bg-[#0ea5e9] h-6" style={{ width: `${width}%` }}></div>
+                      </div>
+                      <span className="w-12 text-xs font-mono font-bold text-[#111111]">{s.count}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="bg-[#f7fcf9] border border-[#cfe5d6] overflow-x-auto" data-testid="stats-visits-table">
+              <div className="p-4 border-b border-[#cfe5d6]">
+                <h3 className="text-sm font-mono uppercase tracking-widest text-[#f97316]">Lista odwiedzin (ostatnie 100)</h3>
+              </div>
+              <table className="w-full text-xs font-mono">
+                <thead>
+                  <tr className="border-b border-[#cfe5d6] text-[10px] uppercase tracking-widest text-[#666666] text-left">
+                    <th className="p-3">Czas odwiedzin</th>
+                    <th className="p-3">Strona</th>
+                    <th className="p-3">Miasto</th>
+                    <th className="p-3">Kraj</th>
+                    <th className="p-3">Przeglądarka</th>
+                    <th className="p-3">System</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stats.visits.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="p-6 text-center text-[#666666]">Brak odwiedzin — statystyki pojawią się po pierwszych wejściach na stronę</td>
+                    </tr>
+                  ) : (
+                    stats.visits.map((v, i) => (
+                      <tr key={v.id || i} className="border-b border-[#ddf0e4] last:border-0">
+                        <td className="p-3 whitespace-nowrap text-[#666666]">{new Date(v.created_at).toLocaleString("pl-PL")}</td>
+                        <td className="p-3">{v.path}</td>
+                        <td className="p-3 font-bold text-[#111111]">{v.city || "Nieznane"}</td>
+                        <td className="p-3">{v.country || "—"}</td>
+                        <td className="p-3">{v.browser}</td>
+                        <td className="p-3">{v.os}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="bg-[#f7fcf9] border border-[#cfe5d6] overflow-x-auto" data-testid="stats-cities-table">
+              <div className="p-4 border-b border-[#cfe5d6]">
+                <h3 className="text-sm font-mono uppercase tracking-widest text-[#f97316]">Odwiedziny wg miast</h3>
+              </div>
+              <table className="w-full text-xs font-mono">
+                <thead>
+                  <tr className="border-b border-[#cfe5d6] text-[10px] uppercase tracking-widest text-[#666666] text-left">
+                    <th className="p-3">Miasto</th>
+                    <th className="p-3">Kraj</th>
+                    <th className="p-3 text-right">Odwiedziny</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {stats.cities.length === 0 ? (
+                    <tr>
+                      <td colSpan={3} className="p-6 text-center text-[#666666]">Brak danych</td>
+                    </tr>
+                  ) : (
+                    stats.cities.map((c, i) => (
+                      <tr key={i} className="border-b border-[#ddf0e4] last:border-0">
+                        <td className="p-3 font-bold text-[#111111]">{c.city}</td>
+                        <td className="p-3">{c.country}</td>
+                        <td className="p-3 text-right text-[#f97316] font-bold">{c.count}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>

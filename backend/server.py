@@ -172,18 +172,26 @@ def _assert_safe_email(subject: str, html: str) -> None:
             if not _same_site(m.group(1).lower(), real):
                 raise ValueError(f"Anchor text {m.group(1)!r} != real link host {real!r} (G3)")
 
-async def send_email(*, to: str, subject: str, html: str) -> str | None:
-    _assert_safe_email(subject, html)
+async def send_email(*, to: str, subject: str, html: str = None, text: str = None) -> str | None:
+    _assert_safe_email(subject, html or text or "")
     if os.environ.get("RESEND_API_KEY"):
         payload = {
             "from": f"{EMAIL_FROM_NAME} <{os.environ.get('RESEND_FROM_EMAIL', 'onboarding@resend.dev')}>",
             "to": [to],
             "subject": subject,
-            "html": html,
         }
+        if text is not None:
+            payload["text"] = text
+        else:
+            payload["html"] = html
         url = f"{EMAIL_BASE_URL}/emails"
     else:
-        payload = {"to": [to], "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
+        payload = {"to": [to], "subject": subject, "from_name": EMAIL_FROM_NAME}
+        if text is not None:
+            payload["text"] = text
+            payload["html"] = f'<pre style="font-family:monospace;white-space:pre-wrap">{escape(text)}</pre>'
+        else:
+            payload["html"] = html
         url = f"{EMAIL_BASE_URL}/api/v1/email/send"
     try:
         async with httpx.AsyncClient(timeout=30) as client:
@@ -205,7 +213,7 @@ async def send_email(*, to: str, subject: str, html: str) -> str | None:
 MAX_PHOTO_BYTES = 15 * 1024 * 1024
 CONTENT_TYPE_EXT = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/heic": ".heic", "image/heif": ".heif"}
 
-# --- Emergent object storage (photos persist in deployed apps) ---
+# --- Emergent object storage (photos persist in deployed apps); fallback: local disk (own server) ---
 import requests as _requests
 from fastapi.responses import Response as _Response
 
@@ -213,6 +221,7 @@ STORAGE_BASE = (os.environ.get("INTEGRATION_PROXY_URL") or "").strip() or "https
 STORAGE_URL = STORAGE_BASE.rstrip("/") + "/objstore/api/v1/storage"
 EMERGENT_KEY = os.environ.get("EMERGENT_LLM_KEY", "")
 APP_NAME = "cztery-lapy"
+USE_STORAGE = bool(EMERGENT_KEY)
 storage_key = None
 
 def init_storage(force: bool = False):
@@ -225,20 +234,44 @@ def init_storage(force: bool = False):
     return storage_key
 
 def put_object(path: str, data: bytes, content_type: str) -> dict:
-    key = init_storage()
-    resp = _requests.put(
-        f"{STORAGE_URL}/objects/{path}",
-        headers={"X-Storage-Key": key, "Content-Type": content_type},
-        data=data, timeout=120,
-    )
-    resp.raise_for_status()
-    return resp.json()
+    if USE_STORAGE:
+        key = init_storage()
+        resp = _requests.put(
+            f"{STORAGE_URL}/objects/{path}",
+            headers={"X-Storage-Key": key, "Content-Type": content_type},
+            data=data, timeout=120,
+        )
+        resp.raise_for_status()
+        return resp.json()
+    import selfhost_storage
+    if not selfhost_storage.is_enabled():
+        raise HTTPException(status_code=500, detail="Brak konfiguracji przechowywania plików (EMERGENT_LLM_KEY lub LOCAL_UPLOAD_DIR).")
+    return selfhost_storage.put_file(path, data)
 
 def get_object(path: str):
-    key = init_storage()
-    resp = _requests.get(f"{STORAGE_URL}/objects/{path}", headers={"X-Storage-Key": key}, timeout=60)
-    resp.raise_for_status()
-    return resp.content, resp.headers.get("Content-Type", "application/octet-stream")
+    if USE_STORAGE:
+        key = init_storage()
+        resp = _requests.get(f"{STORAGE_URL}/objects/{path}", headers={"X-Storage-Key": key}, timeout=60)
+        resp.raise_for_status()
+        return resp.content, resp.headers.get("Content-Type", "application/octet-stream")
+    import selfhost_storage
+    if selfhost_storage.is_enabled():
+        content, ctype = selfhost_storage.get_file(path)
+        if content is not None:
+            return content, ctype
+    raise HTTPException(status_code=404, detail="Plik nie znaleziony")
+
+def delete_object(path: str):
+    try:
+        if USE_STORAGE:
+            key = init_storage()
+            _requests.delete(f"{STORAGE_URL}/objects/{path}", headers={"X-Storage-Key": key}, timeout=30)
+        else:
+            import selfhost_storage
+            if selfhost_storage.is_enabled():
+                selfhost_storage.delete_file(path)
+    except Exception as e:
+        logger.warning(f"delete_object failed for {path}: {e}")
 
 @api_router.post("/consultation")
 async def create_consultation(
@@ -276,19 +309,18 @@ async def create_consultation(
         "created_at": datetime.now(timezone.utc).isoformat(),
     })
 
-    html = (f'<table role="presentation" width="100%"><tr><td style="padding:24px;'
-            f'font-family:Arial,sans-serif">'
-            f'<h2 style="margin:0 0 12px">Nowe zgłoszenie ze zdjęciem — {escape(pet_name)}</h2>'
-            f'<p><strong>Opiekun:</strong> {escape(owner_name)}<br>'
-            f'<strong>Zwierzak:</strong> {escape(pet_name)}</p>'
-            f'<p><strong>Uwagi:</strong><br>{escape(notes) or "(brak)"}</p>'
-            f'<p style="font-size:14px;background:#fff3cd;padding:12px;border-left:4px solid #f97316">'
-            f'📷 <strong>Nowe zdjęcie do sprawdzenia w panelu administracyjnym</strong>'
-            f'</p>'
-            f'<p style="font-size:12px;color:#888">Wysłano z formularza na stronie przychodni CZTERY ŁAPY. '
-            f'Zdjęcie dostępne w panelu /admin → zakładka Zgłoszenia.</p>'
-            f'</td></tr></table>')
-    await send_email(to=CLINIC_EMAIL, subject=f"Nowe zgłoszenie ze zdjęciem: {pet_name} ({owner_name})", html=html)
+    text_body = (
+        f"Nowe zgłoszenie ze zdjęciem\n"
+        f"\n"
+        f"Opiekun: {owner_name}\n"
+        f"Zwierzak: {pet_name}\n"
+        f"Uwagi: {notes.strip() or '(brak)'}\n"
+        f"\n"
+        f"Zdjęcie do sprawdzenia w panelu administracyjnym: /admin -> zakładka Zgłoszenia.\n"
+        f"\n"
+        f"-- Wysłano z formularza na stronie przychodni CZTERY ŁAPY."
+    )
+    await send_email(to=CLINIC_EMAIL, subject=f"Nowe zgłoszenie ze zdjęciem: {pet_name} ({owner_name})", text=text_body)
     return {"status": "success"}
 
 @api_router.post("/medication-order")
@@ -306,16 +338,19 @@ async def create_medication_order(
         "needs": needs,
         "created_at": datetime.now(timezone.utc).isoformat(),
     })
-    html = (f'<table role="presentation" width="100%"><tr><td style="padding:24px;'
-            f'font-family:Arial,sans-serif">'
-            f'<h2 style="margin:0 0 12px">Zamówienie leków ze strony — {escape(pet_name)}</h2>'
-            f'<p><strong>Opiekun:</strong> {escape(owner_name)}<br>'
-            f'<strong>Telefon:</strong> {escape(phone)}<br>'
-            f'<strong>Zwierzak:</strong> {escape(pet_name)}</p>'
-            f'<p><strong>Potrzeby:</strong><br>{escape(needs).replace(chr(10), "<br>") if needs.strip() else "(brak)"}</p>'
-            f'<p style="font-size:12px;color:#888">Wysłano z formularza zamówienia leków na stronie przychodni CZTERY ŁAPY.</p>'
-            f'</td></tr></table>')
-    await send_email(to=CLINIC_EMAIL, subject="przygotowanie/zamówienie leków", html=html)
+    text_body = (
+        f"Nowe zamówienie leków ze strony\n"
+        f"\n"
+        f"Opiekun: {owner_name}\n"
+        f"Telefon: {phone}\n"
+        f"Zwierzak: {pet_name}\n"
+        f"\n"
+        f"Zamówione produkty:\n"
+        f"{needs.strip() or '(brak)'}\n"
+        f"\n"
+        f"-- Wysłano z formularza na stronie przychodni CZTERY ŁAPY."
+    )
+    await send_email(to=CLINIC_EMAIL, subject="przygotowanie/zamówienie leków", text=text_body)
     return {"status": "success"}
 
 # --- Admin endpoints ---
@@ -377,6 +412,16 @@ async def update_order_status(order_id: str, data: dict, admin: dict = Depends(g
     await db.medication_orders.update_one({"id": order_id}, {"$set": update})
     return {"status": "success"}
 
+@api_router.delete("/admin/medication-orders/{order_id}")
+async def delete_medication_order(order_id: str, admin: dict = Depends(get_current_admin)):
+    await db.medication_orders.delete_one({"id": order_id})
+    return {"status": "success"}
+
+@api_router.post("/admin/medication-orders/purge")
+async def purge_medication_orders(data: dict, admin: dict = Depends(get_current_admin)):
+    result = await db.medication_orders.delete_many({"status": "done"})
+    return {"status": "success", "deleted": result.deleted_count}
+
 # Photo consultations (admin)
 @api_router.get("/admin/consultations")
 async def get_consultations(admin: dict = Depends(get_current_admin)):
@@ -399,6 +444,88 @@ async def get_consultation_photo(consultation_id: str, admin: dict = Depends(get
     data, content_type = get_object(record["storage_path"])
     return _Response(content=data, media_type=content_type)
 
+@api_router.delete("/admin/consultations/{consultation_id}")
+async def delete_consultation(consultation_id: str, admin: dict = Depends(get_current_admin)):
+    record = await db.consultations.find_one({"id": consultation_id})
+    if record and record.get("storage_path"):
+        delete_object(record["storage_path"])
+    await db.consultations.delete_one({"id": consultation_id})
+    return {"status": "success"}
+
+@api_router.post("/admin/consultations/purge")
+async def purge_consultations(data: dict, admin: dict = Depends(get_current_admin)):
+    records = await db.consultations.find({"status": "done"}).to_list(1000)
+    for r in records:
+        if r.get("storage_path"):
+            delete_object(r["storage_path"])
+    result = await db.consultations.delete_many({"status": "done"})
+    return {"status": "success", "deleted": result.deleted_count}
+
+# Visit statistics (admin)
+def _parse_ua(ua: str) -> tuple[str, str]:
+    if "Windows NT" in ua:
+        os_name = "Windows"
+    elif "Android" in ua:
+        os_name = "Android"
+    elif any(k in ua for k in ("iPhone", "iPad", "Macintosh", "Mac OS X")):
+        os_name = "AppleOS"
+    elif "Linux" in ua:
+        os_name = "Linux"
+    else:
+        os_name = "Inne"
+    if "Edg" in ua:
+        browser = "Edge"
+    elif "OPR" in ua or "Opera" in ua:
+        browser = "Opera"
+    elif "Chrome" in ua:
+        browser = "Chrome"
+    elif "Firefox" in ua:
+        browser = "Firefox"
+    elif "Safari" in ua:
+        browser = "Safari"
+    else:
+        browser = "Inna"
+    return browser, os_name
+
+@api_router.get("/admin/stats/visits")
+async def get_visit_list(admin: dict = Depends(get_current_admin)):
+    items = await db.visits.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    for v in items:
+        browser, os_name = _parse_ua(v.get("user_agent", ""))
+        v["browser"] = browser
+        v["os"] = os_name
+        v.pop("user_agent", None)
+    return {"visits": items}
+
+@api_router.get("/admin/stats/daily")
+async def get_daily_stats(admin: dict = Depends(get_current_admin)):
+    from collections import Counter
+    days = [(datetime.now(timezone.utc) - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(13, -1, -1)]
+    items = await db.visits.find({}, {"created_at": 1}).to_list(10000)
+    counts = Counter(str(v.get("created_at", ""))[:10] for v in items)
+    return {"days": [{"date": d, "count": counts.get(d, 0)} for d in days]}
+
+@api_router.get("/admin/stats/os")
+async def get_os_stats(admin: dict = Depends(get_current_admin)):
+    from collections import Counter
+    items = await db.visits.find({}, {"user_agent": 1}).to_list(10000)
+    counts = Counter(_parse_ua(v.get("user_agent", ""))[1] for v in items)
+    order = ["AppleOS", "Android", "Windows", "Linux", "Inne"]
+    return {"systems": [{"os": o, "count": counts.get(o, 0)} for o in order]}
+
+@api_router.get("/admin/stats/cities")
+async def get_city_stats(admin: dict = Depends(get_current_admin)):
+    pipeline = [
+        {"$group": {"_id": {"city": "$city", "country": "$country"}, "count": {"$sum": 1}}},
+        {"$sort": {"count": -1}},
+        {"$limit": 30},
+    ]
+    rows = []
+    async for row in db.visits.aggregate(pipeline):
+        key = row["_id"]
+        rows.append({"city": key.get("city") or "Nieznane", "country": key.get("country") or "—", "count": row["count"]})
+    return {"cities": rows}
+
 # Poisons CRUD
 @api_router.get("/admin/poisons")
 async def get_poisons(admin: dict = Depends(get_current_admin)):
@@ -414,6 +541,50 @@ async def update_poison(item: dict, admin: dict = Depends(get_current_admin)):
 async def delete_poison(poison_id: str, admin: dict = Depends(get_current_admin)):
     await db.poisons.delete_one({"id": poison_id})
     return {"status": "success"}
+
+# --- Public content endpoints (site reads live data) ---
+# --- Visit tracking (public, fire-and-forget) ---
+def _client_ip(request: Request) -> str | None:
+    raw = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "")
+    try:
+        ip = ipaddress.ip_address(raw)
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+            return None
+        return str(ip)
+    except ValueError:
+        return None
+
+async def _locate(ip: str) -> tuple[str | None, str | None]:
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(1.5, connect=0.5)) as client:
+            resp = await client.get(f"https://ipwho.is/{ip}")
+        data = resp.json()
+        if data.get("success") is False:
+            return None, None
+        return data.get("city"), data.get("country")
+    except Exception:
+        return None, None
+
+@api_router.post("/track")
+async def track_visit(request: Request):
+    try:
+        body = await request.json()
+        path = str(body.get("path", "/"))[:120]
+    except Exception:
+        path = "/"
+    ip = _client_ip(request)
+    city = country = None
+    if ip:
+        city, country = await _locate(ip)
+    await db.visits.insert_one({
+        "id": str(uuid.uuid4()),
+        "path": path,
+        "city": city,
+        "country": country,
+        "user_agent": request.headers.get("user-agent", "")[:200],
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    })
+    return {"ok": True}
 
 # --- Public content endpoints (site reads live data) ---
 @api_router.get("/content/team")
