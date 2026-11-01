@@ -409,7 +409,24 @@ export const AdminPanel = ({ onLogout }) => {
                     </div>
                     <div className="text-xs font-mono text-[#444444] space-y-1">
                       <div><strong>Opiekun:</strong> {order.owner_name}</div>
-                      <div><strong>Potrzeby:</strong> {order.needs}</div>
+                      <div><strong>Telefon:</strong> {order.phone}</div>
+                      <div><strong>Zamówione produkty:</strong></div>
+                      <div className="pl-4">
+                        {order.needs.split("\n").filter((line) => line.trim()).map((line, i) => {
+                          const match = line.match(/^(.+?)\s*(\d+(?:,\d+)?)\s*mg\s*—\s*(\d+)\s+blistr/);
+                          if (match) {
+                            const [, name, dose, qty] = match;
+                            return (
+                              <div key={i} className="flex justify-between items-center border-b border-[#ddf0e4] py-1.5 last:border-0">
+                                <span className="font-bold text-[#111111]">{name.trim()}</span>
+                                <span className="text-[#666666]">{dose ? dose.trim() : "—"}</span>
+                                <span className="text-[#f97316] font-bold">{qty} bl.</span>
+                              </div>
+                            );
+                          }
+                          return <div key={i} className="py-1">{line}</div>;
+                        })}
+                      </div>
                     </div>
                   </div>
                   <div className={`text-[10px] font-mono uppercase tracking-widest px-3 py-1.5 border ${

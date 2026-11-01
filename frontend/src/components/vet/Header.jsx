@@ -7,7 +7,7 @@ const NAV_KEYS = [
   { href: "#gdzie-boli", key: "gdzie-boli" },
   { href: "#trujace", key: "trujace" },
   { href: "#formularz", key: "formularz" },
-  { href: "#leki", key: "leki" },
+  { href: "/leki", key: "leki" },
   { href: "#cennik", key: "cennik" },
   { href: "#zespol", key: "zespol" },
   { href: "#opinie", key: "opinie" },

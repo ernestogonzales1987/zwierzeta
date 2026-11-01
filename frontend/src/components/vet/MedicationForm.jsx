@@ -1,25 +1,63 @@
 import { useState } from "react";
 import axios from "axios";
-import { Pill, Send, CheckCircle } from "lucide-react";
+import { Pill, Send, CheckCircle, Plus, X } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
+const SUGGESTED_MEDS = [
+  { name: "Cardisure", dose: "1,25" },
+  { name: "Cardisure", dose: "2,5" },
+  { name: "Cardisure", dose: "5" },
+  { name: "Cardisure", dose: "10" },
+  { name: "Forthyron", dose: "200" },
+  { name: "Forthyron", dose: "400" },
+  { name: "Forthyron", dose: "600" },
+  { name: "Forthyron", dose: "800" },
+  { name: "Apelka", dose: "" },
+  { name: "Diadog", dose: "" },
+  { name: "Carobin Pet Forte tabletka", dose: "" },
+  { name: "Flora Balance blister", dose: "" },
+  { name: "Amylcativ Max blister", dose: "" },
+];
+
 export const MedicationForm = () => {
   const { t } = useLanguage();
   const [ownerName, setOwnerName] = useState("");
+  const [phone, setPhone] = useState("");
   const [petName, setPetName] = useState("");
-  const [needs, setNeeds] = useState("");
-  const [status, setStatus] = useState("idle"); // idle | sending | success | error
+  const [meds, setMeds] = useState([{ name: "", dose: "", quantity: "" }]);
+  const [status, setStatus] = useState("idle");
+
+  const addMedRow = () => {
+    setMeds([...meds, { name: "", dose: "", quantity: "" }]);
+  };
+
+  const removeMedRow = (index) => {
+    if (meds.length > 1) {
+      setMeds(meds.filter((_, i) => i !== index));
+    }
+  };
+
+  const updateMed = (index, field, value) => {
+    const updated = [...meds];
+    updated[index][field] = value;
+    setMeds(updated);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus("sending");
     try {
+      const medsText = meds
+        .filter((m) => m.name.trim())
+        .map((m) => `${m.name} ${m.dose ? m.dose + "mg " : ""}— ${m.quantity} blistrów`)
+        .join("\n");
       const fd = new FormData();
       fd.append("owner_name", ownerName);
+      fd.append("phone", phone);
       fd.append("pet_name", petName);
-      fd.append("needs", needs);
+      fd.append("needs", medsText);
       await axios.post(`${API}/medication-order`, fd);
       setStatus("success");
     } catch {
@@ -31,93 +69,176 @@ export const MedicationForm = () => {
     "w-full bg-[#f7fcf9] border border-[#b3d4bf] text-[#111111] font-mono text-sm px-4 py-3.5 placeholder:text-[#666666] focus:outline-none focus:border-[#f97316] transition-colors rounded-none";
 
   return (
-    <section id="leki" className="bg-[#e9f7ee] text-[#111111] py-12 md:py-16 border-b border-[#cfe5d6]" data-testid="med-form-section">
-      <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12">
-        <div className="lg:col-span-5">
+    <div className="min-h-screen bg-[#e9f7ee] text-[#111111] py-12 md:py-16" data-testid="med-form-page">
+      <div className="max-w-4xl mx-auto px-6">
+        <div className="mb-12">
           <span className="text-xs font-mono uppercase tracking-widest text-[#f97316]">{t("medForm.eyebrow")}</span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display uppercase tracking-tight mt-2 mb-6 text-balance" data-testid="med-form-heading">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-display uppercase tracking-tight mt-2 mb-6 text-balance" data-testid="med-form-heading">
             {t("medForm.title")}
-          </h2>
-          <p className="text-sm font-mono text-[#666666] max-w-md leading-relaxed">{t("medForm.side")}</p>
+          </h1>
+          <p className="text-sm font-mono text-[#666666] max-w-2xl leading-relaxed">{t("medForm.side")}</p>
         </div>
 
-        <div className="lg:col-span-7 bg-[#f7fcf9] border border-[#cfe5d6] p-6 sm:p-8">
-          {status === "success" ? (
-            <div className="text-center py-10" data-testid="med-form-success">
-              <CheckCircle className="w-12 h-12 mx-auto mb-4 text-[#f97316]" />
-              <h3 className="text-xl font-display uppercase tracking-wide mb-2">{t("medForm.successTitle")}</h3>
-              <p className="text-xs font-mono text-[#666666] max-w-md mx-auto">
-                {t("medForm.successText")}{" "}
-                <a href="tel:+48326457655" className="text-[#f97316] font-bold">32 645 76 55</a>
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-4" data-testid="med-form">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="med-owner" className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-1.5">
-                    {t("medForm.ownerLabel")}
-                  </label>
-                  <input
-                    id="med-owner"
-                    type="text"
-                    required
-                    value={ownerName}
-                    onChange={(e) => setOwnerName(e.target.value)}
-                    placeholder={t("medForm.ownerPlaceholder")}
-                    className={inputCls}
-                    data-testid="med-form-owner"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="med-pet" className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-1.5">
-                    {t("medForm.petLabel")}
-                  </label>
-                  <input
-                    id="med-pet"
-                    type="text"
-                    required
-                    value={petName}
-                    onChange={(e) => setPetName(e.target.value)}
-                    placeholder={t("medForm.petPlaceholder")}
-                    className={inputCls}
-                    data-testid="med-form-pet"
-                  />
-                </div>
-              </div>
+        {status === "success" ? (
+          <div className="bg-[#f7fcf9] border border-[#cfe5d6] p-10 text-center" data-testid="med-form-success">
+            <CheckCircle className="w-12 h-12 mx-auto mb-4 text-[#f97316]" />
+            <h3 className="text-xl font-display uppercase tracking-wide mb-2">{t("medForm.successTitle")}</h3>
+            <p className="text-xs font-mono text-[#666666] max-w-md mx-auto">
+              {t("medForm.successText")}{" "}
+              <a href="tel:+48326457655" className="text-[#f97316] font-bold">32 645 76 55</a>
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="bg-[#f7fcf9] border border-[#cfe5d6] p-6 sm:p-8 space-y-6" data-testid="med-form">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label htmlFor="med-needs" className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-1.5">
-                  {t("medForm.needsLabel")}
+                <label htmlFor="med-owner" className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-1.5">
+                  {t("medForm.ownerLabel")}
                 </label>
-                <textarea
-                  id="med-needs"
-                  rows={5}
+                <input
+                  id="med-owner"
+                  type="text"
                   required
-                  value={needs}
-                  onChange={(e) => setNeeds(e.target.value)}
-                  placeholder={t("medForm.needsPlaceholder")}
-                  className={`${inputCls} resize-y`}
-                  data-testid="med-form-needs"
+                  value={ownerName}
+                  onChange={(e) => setOwnerName(e.target.value)}
+                  placeholder={t("medForm.ownerPlaceholder")}
+                  className={inputCls}
+                  data-testid="med-form-owner"
                 />
               </div>
-              {status === "error" && (
-                <p className="text-xs font-mono text-[#dc2626]" data-testid="med-form-error">
-                  {t("medForm.error")}
-                </p>
-              )}
+              <div>
+                <label htmlFor="med-phone" className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-1.5">
+                  Numer telefonu
+                </label>
+                <input
+                  id="med-phone"
+                  type="tel"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="np. 600 123 456"
+                  className={inputCls}
+                  data-testid="med-form-phone"
+                />
+              </div>
+              <div>
+                <label htmlFor="med-pet" className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-1.5">
+                  {t("medForm.petLabel")}
+                </label>
+                <input
+                  id="med-pet"
+                  type="text"
+                  required
+                  value={petName}
+                  onChange={(e) => setPetName(e.target.value)}
+                  placeholder={t("medForm.petPlaceholder")}
+                  className={inputCls}
+                  data-testid="med-form-pet"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-3">
+                Proponowane leki (kliknij, aby dodać)
+              </label>
+              <div className="flex flex-wrap gap-2 mb-6">
+                {SUGGESTED_MEDS.map((med) => {
+                  const label = med.dose ? `${med.name} ${med.dose}mg` : med.name;
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => {
+                        const firstEmpty = meds.findIndex((m) => !m.name.trim());
+                        if (firstEmpty !== -1) {
+                          updateMed(firstEmpty, "name", med.name);
+                          if (med.dose) updateMed(firstEmpty, "dose", med.dose);
+                        } else {
+                          setMeds([...meds, { name: med.name, dose: med.dose, quantity: "" }]);
+                        }
+                      }}
+                      className="px-3 py-1.5 border border-[#b3d4bf] text-xs font-mono hover:border-[#f97316] hover:text-[#f97316] transition-colors rounded-none"
+                      data-testid={`med-suggestion-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <label className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-3">
+                Twoje zamówienie
+              </label>
+              <div className="space-y-3">
+                {meds.map((med, index) => (
+                  <div key={index} className="flex gap-3 items-start">
+                    <input
+                      type="text"
+                      value={med.name}
+                      onChange={(e) => updateMed(index, "name", e.target.value)}
+                      placeholder="Nazwa leku"
+                      className={`${inputCls} flex-1`}
+                      data-testid={`med-name-${index}`}
+                    />
+                    <input
+                      type="text"
+                      value={med.dose}
+                      onChange={(e) => updateMed(index, "dose", e.target.value)}
+                      placeholder="Dawka mg"
+                      className={`${inputCls} w-32`}
+                      data-testid={`med-dose-${index}`}
+                    />
+                    <input
+                      type="text"
+                      value={med.quantity}
+                      onChange={(e) => updateMed(index, "quantity", e.target.value)}
+                      placeholder="Ilość blistrów"
+                      className={`${inputCls} w-40`}
+                      data-testid={`med-quantity-${index}`}
+                    />
+                    {meds.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeMedRow(index)}
+                        className="p-3 border border-[#dc2626] text-[#dc2626] hover:bg-[#dc2626] hover:text-[#ffffff] transition-colors"
+                        data-testid={`med-remove-${index}`}
+                        aria-label="Usuń"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
               <button
-                type="submit"
-                disabled={status === "sending"}
-                className="inline-flex items-center justify-center gap-3 bg-[#f97316] text-[#ffffff] px-8 py-4 font-mono font-bold text-sm uppercase tracking-wider hover:bg-[#fb923c] transition-colors disabled:opacity-60"
-                data-testid="med-form-submit"
+                type="button"
+                onClick={addMedRow}
+                className="mt-3 inline-flex items-center gap-2 border-2 border-dashed border-[#b3d4bf] px-4 py-2 font-mono text-xs uppercase tracking-wider hover:border-[#f97316] hover:text-[#f97316] transition-colors"
+                data-testid="med-add-row"
               >
-                <Pill className="w-4 h-4" />
-                {status === "sending" ? t("medForm.sending") : t("medForm.submit")}
+                <Plus className="w-4 h-4" />
+                Dodaj kolejny lek
               </button>
-            </form>
-          )}
-        </div>
+            </div>
+
+            {status === "error" && (
+              <p className="text-xs font-mono text-[#dc2626]" data-testid="med-form-error">
+                {t("medForm.error")}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={status === "sending"}
+              className="w-full inline-flex items-center justify-center gap-3 bg-[#f97316] text-[#ffffff] px-8 py-4 font-mono font-bold text-sm uppercase tracking-wider hover:bg-[#fb923c] transition-colors disabled:opacity-60"
+              data-testid="med-form-submit"
+            >
+              <Pill className="w-4 h-4" />
+              {status === "sending" ? t("medForm.sending") : t("medForm.submit")}
+            </button>
+          </form>
+        )}
       </div>
-    </section>
+    </div>
   );
 };
