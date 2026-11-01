@@ -14,7 +14,7 @@ export const Contact = () => {
   const { t } = useLanguage();
 
   return (
-    <section id="kontakt" className="bg-[#e9f7ee] text-[#111111] py-24 md:py-32" data-testid="contact-section">
+    <section id="kontakt" className="bg-[#e9f7ee] text-[#111111] py-12 md:py-16" data-testid="contact-section">
       <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         <div className="lg:col-span-7">
           <span className="text-xs font-mono uppercase tracking-widest text-[#f97316]">{t("contact.eyebrow")}</span>

@@ -11,7 +11,7 @@ export const Services = () => {
   const cards = t("services.cards");
 
   return (
-    <section id="uslugi" className="bg-[#e9f7ee] text-[#111111] py-24 md:py-32 border-b border-[#cfe5d6]" data-testid="services-section">
+    <section id="uslugi" className="bg-[#e9f7ee] text-[#111111] py-12 md:py-16 border-b border-[#cfe5d6]" data-testid="services-section">
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-4">
           <div>

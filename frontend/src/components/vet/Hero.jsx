@@ -7,7 +7,7 @@ export const Hero = () => {
   const { t } = useLanguage();
 
   return (
-    <section id="start" className="bg-[#e9f7ee] text-[#111111] py-20 md:py-28 border-b border-[#cfe5d6] overflow-hidden" data-testid="hero-section">
+    <section id="start" className="bg-[#e9f7ee] text-[#111111] py-10 md:py-14 border-b border-[#cfe5d6] overflow-hidden" data-testid="hero-section">
       <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         <div className="lg:col-span-7">
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[.18em] text-[#f97316] mb-6">

@@ -6,7 +6,7 @@ export const Reviews = () => {
   const reviews = t("reviews.items");
 
   return (
-    <section id="opinie" className="bg-[#f7fcf9] text-[#111111] py-24 md:py-32 border-b border-[#cfe5d6]" data-testid="reviews-section">
+    <section id="opinie" className="bg-[#f7fcf9] text-[#111111] py-12 md:py-16 border-b border-[#cfe5d6]" data-testid="reviews-section">
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-4">
           <div>

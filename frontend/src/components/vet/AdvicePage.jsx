@@ -28,7 +28,7 @@ export const AdvicePage = () => {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-24 md:py-32">
+      <main className="max-w-6xl mx-auto px-6 py-12 md:py-16">
         <span className="text-xs font-mono uppercase tracking-widest text-[#f97316]">
           {pl ? "Poradniki do czytania" : "Reading guides"}
         </span>

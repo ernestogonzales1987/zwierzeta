@@ -34,7 +34,7 @@ export const PhotoForm = () => {
     "w-full bg-[#f7fcf9] border border-[#b3d4bf] text-[#111111] font-mono text-sm px-4 py-3.5 placeholder:text-[#666666] focus:outline-none focus:border-[#f97316] transition-colors rounded-none";
 
   return (
-    <section id="formularz" className="bg-[#f7fcf9] text-[#111111] py-24 md:py-32 border-b border-[#cfe5d6]" data-testid="photo-form-section">
+    <section id="formularz" className="bg-[#f7fcf9] text-[#111111] py-12 md:py-16 border-b border-[#cfe5d6]" data-testid="photo-form-section">
       <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12">
         <div className="lg:col-span-5">
           <span className="text-xs font-mono uppercase tracking-widest text-[#f97316]">{t("photoForm.eyebrow")}</span>

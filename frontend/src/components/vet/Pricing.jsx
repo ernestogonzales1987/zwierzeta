@@ -23,7 +23,7 @@ export const Pricing = () => {
   const { t } = useLanguage();
 
   return (
-    <section id="cennik" className="bg-[#f7fcf9] text-[#111111] py-24 md:py-32 border-b border-[#cfe5d6]" data-testid="pricing-section">
+    <section id="cennik" className="bg-[#f7fcf9] text-[#111111] py-12 md:py-16 border-b border-[#cfe5d6]" data-testid="pricing-section">
       <div className="max-w-6xl mx-auto px-6">
         <div className="mb-14">
           <span className="text-xs font-mono uppercase tracking-widest text-[#f97316]">{t("pricing.eyebrow")}</span>

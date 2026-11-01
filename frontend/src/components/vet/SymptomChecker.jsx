@@ -10,7 +10,7 @@ export const SymptomChecker = () => {
   const current = data[pet].find((s) => s.key === part) || data[pet][0];
 
   return (
-    <section id="gdzie-boli" className="bg-[#e9f7ee] text-[#111111] py-24 md:py-32 border-b border-[#cfe5d6]" data-testid="symptom-section">
+    <section id="gdzie-boli" className="bg-[#e9f7ee] text-[#111111] py-12 md:py-16 border-b border-[#cfe5d6]" data-testid="symptom-section">
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div>
