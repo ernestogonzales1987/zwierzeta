@@ -2,16 +2,16 @@ import { useLanguage } from "@/i18n/LanguageContext";
 
 const IMGS = {
   "team-sylwia": {
-    src: "https://images.unsplash.com/photo-1741707039536-113e200f9e0d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1NzZ8MHwxfHNlYXJjaHw0fHxmZW1hbGUlMjB2ZXRlcmluYXJpYW4lMjBwb3J0cmFpdCUyMHNtaWxpbmd8ZW58MHx8fHwxNzkzMjkxODM0fDA&ixlib=rb-4.1.0&q=85&w=600&auto=format",
-    alt: "Portret lekarki weterynarii w kitlu",
+    src: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1NzZ8MHwxfHNlYXJjaHwzfHxmZW1hbGUlMjBkb2N0b3IlMjBwb3J0cmFpdHxlbnwwfHx8fDE3OTMyOTQyMzB8MA&ixlib=rb-4.1.0&q=85&w=600&auto=format",
+    alt: "Lekarka weterynarii",
   },
   "team-magdalena": {
-    src: "https://images.unsplash.com/photo-1725409796872-8b41e8eca929?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MDV8MHwxfHNlYXJjaHwzfHx2ZXRlcmluYXJpYW4lMjBjYXR8ZW58MHx8fHwxNzkzMjkxODQyfDA&ixlib=rb-4.1.0&q=85&w=600&auto=format",
-    alt: "Lekarka weterynarii podczas badania małego pacjenta",
+    src: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1NzZ8MHwxfHNlYXJjaHwxfHxmZW1hbGUlMjBkb2N0b3IlMjBwb3J0cmFpdHxlbnwwfHx8fDE3OTMyOTQyMzB8MA&ixlib=rb-4.1.0&q=85&w=600&auto=format",
+    alt: "Lekarka weterynarii",
   },
   "team-pawel": {
-    src: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHwxfHxtYWxlJTIwdmV0ZXJpbmFyaWFuJTIwcG9ydHJhaXQlMjBzdGV0aG9zY29wZXxlbnwwfHx8fDE3OTMyOTE4MzR8MA&ixlib=rb-4.1.0&q=85&w=600&auto=format",
-    alt: "Portret lekarza weterynarii ze stetoskopem",
+    src: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHwxfHxtYWxlJTIwZG9jdG9yJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzkzMjk0MjMwfDA&ixlib=rb-4.1.0&q=85&w=600&auto=format",
+    alt: "Lekarz weterynarii",
   },
 };
 

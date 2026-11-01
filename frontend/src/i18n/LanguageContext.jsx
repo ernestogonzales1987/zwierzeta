@@ -116,7 +116,7 @@ export const TRANSLATIONS = {
     team: {
       eyebrow: "Lekarze prowadzący", title: "Nasz Zespół",
       side: "Doświadczenie, empatia i stałe podnoszenie kwalifikacji medycznych.",
-      figcaption: "Lek. weterynarii",
+      figcaption: "lekarz weterynarii",
       members: [
         { id: "team-sylwia", spec: "Interna, diagnostyka obrazowa, chirurgia", name: "lek. wet. Sylwia Borycka", desc: "Certyfikowana specjalistka diagnostyki obrazowej. Prowadzi internę, diagnostykę USG i RTG oraz zabiegi chirurgiczne." },
         { id: "team-magdalena", spec: "Interna, zwierzęta egzotyczne", name: "lek. wet. Magdalena Pabis-Rakiel", desc: "Nieoficjalna specjalistka gryzoni, zajęczowatych oraz zwierząt egzotycznych. Prowadzi internę małych ssaków domowych." },
@@ -261,7 +261,7 @@ export const TRANSLATIONS = {
     team: {
       eyebrow: "Our doctors", title: "Our Team",
       side: "Experience, empathy and continuous improvement of medical qualifications.",
-      figcaption: "Veterinary surgeon",
+      figcaption: "veterinary doctor",
       members: [
         { id: "team-sylwia", spec: "Internal medicine, imaging diagnostics, surgery", name: "Sylwia Borycka, DVM", desc: "Certified imaging diagnostics specialist. Runs internal medicine, ultrasound and X-ray diagnostics and surgical procedures." },
         { id: "team-magdalena", spec: "Internal medicine, exotic pets", name: "Magdalena Pabis-Rakiel, DVM", desc: "Informal specialist in rodents, lagomorphs and exotic animals. Provides internal medicine care for small household mammals." },
