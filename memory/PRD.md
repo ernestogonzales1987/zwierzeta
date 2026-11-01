@@ -29,8 +29,10 @@
 - Mapa Google z pinezką (CZTERY ŁAPY, Mieszka I 9c) osadzona w karcie kontaktowej + przycisk "Nawiguj do przychodni" (Google Maps directions)
 - Opinie: sekcja pokazuje 3 ZBLIŻONE do prawdziwych opinie Google (źródło: agregatory, ocena 4,8/5, 400+ opinii) + link do Google Maps; do podmiany na dosłowne cytaty z profilu Google
 
+## Zaimplementowane (kont.)
+- 2026-11-01: Gdzie boli? (#gdzie-boli) — wybór pies/kot + punkt ciała → usługa, cena, przycisk umówienia; Formularz ze zdjęciem (#formularz) — imię opiekuna, imię zwierzaka, uwagi, foto z telefonu → e-mail na przychodnia@4lapy.vet (Emergent Resend, POST /api/consultation)
+
 ## Backlog
 - P0: prawdziwe zdjęcia lekarzy (podmiana stockowych)
 - P1: dosłowne cytaty opinii Google (wymaga ręcznego skopiowania z profilu)
-- P1: interaktywny „Gdzie boli?" — wybór pies/kot + punkt ciała → usługa i cena
-- P2: formularz umówienia wizyty
+- P2: dopracowanie treści opinii, mapa z pinezką pod dokładne drzwi (obecnie pinezka firmy)

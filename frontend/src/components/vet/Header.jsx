@@ -3,7 +3,9 @@ import { Phone, Menu, X } from "lucide-react";
 
 const NAV = [
   { href: "#uslugi", label: "Usługi" },
+  { href: "#gdzie-boli", label: "Gdzie boli" },
   { href: "#trujace", label: "Baza zatruć" },
+  { href: "#formularz", label: "Wyślij zdjęcie" },
   { href: "#cennik", label: "Cennik" },
   { href: "#zespol", label: "Zespół" },
   { href: "#opinie", label: "Opinie" },
