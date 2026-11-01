@@ -86,9 +86,10 @@ export const AdminPanel = ({ onLogout }) => {
 
   const toggleOrderStatus = async (order) => {
     const newStatus = order.status === "done" ? "new" : "done";
+    const completedAt = newStatus === "done" ? new Date().toISOString() : null;
     try {
-      await axios.put(`${API}/admin/medication-orders/${order.id}/status`, { status: newStatus }, { withCredentials: true });
-      const updated = orders.map((o) => (o.id === order.id ? { ...o, status: newStatus } : o));
+      await axios.put(`${API}/admin/medication-orders/${order.id}/status`, { status: newStatus, completed_at: completedAt }, { withCredentials: true });
+      const updated = orders.map((o) => (o.id === order.id ? { ...o, status: newStatus, completed_at: completedAt } : o));
       setOrders(updated);
     } catch (err) {
       alert("Błąd zapisu statusu");
@@ -97,9 +98,10 @@ export const AdminPanel = ({ onLogout }) => {
 
   const toggleConsultationStatus = async (consultation) => {
     const newStatus = consultation.status === "done" ? "new" : "done";
+    const completedAt = newStatus === "done" ? new Date().toISOString() : null;
     try {
-      await axios.put(`${API}/admin/consultations/${consultation.id}/status`, { status: newStatus }, { withCredentials: true });
-      const updated = consultations.map((c) => (c.id === consultation.id ? { ...c, status: newStatus } : c));
+      await axios.put(`${API}/admin/consultations/${consultation.id}/status`, { status: newStatus, completed_at: completedAt }, { withCredentials: true });
+      const updated = consultations.map((c) => (c.id === consultation.id ? { ...c, status: newStatus, completed_at: completedAt } : c));
       setConsultations(updated);
     } catch (err) {
       alert("Błąd zapisu statusu");
@@ -398,6 +400,11 @@ export const AdminPanel = ({ onLogout }) => {
                         <div className="text-[10px] font-mono text-[#666666]">
                           {new Date(order.created_at).toLocaleString("pl-PL")}
                         </div>
+                        {order.status === "done" && order.completed_at && (
+                          <div className="text-[10px] font-mono text-[#f97316] font-bold mt-0.5">
+                            Skompletowane: {new Date(order.completed_at).toLocaleString("pl-PL")}
+                          </div>
+                        )}
                       </div>
                     </div>
                     <div className="text-xs font-mono text-[#444444] space-y-1">
@@ -453,6 +460,11 @@ export const AdminPanel = ({ onLogout }) => {
                           <div className="text-[10px] font-mono text-[#666666]">
                             {new Date(consultation.created_at).toLocaleString("pl-PL")}
                           </div>
+                          {consultation.status === "done" && consultation.completed_at && (
+                            <div className="text-[10px] font-mono text-[#f97316] font-bold mt-0.5">
+                              Sprawdzone: {new Date(consultation.completed_at).toLocaleString("pl-PL")}
+                            </div>
+                          )}
                         </div>
                       </div>
                       <div className="text-xs font-mono text-[#444444] space-y-1">

@@ -366,7 +366,10 @@ async def get_medication_orders(admin: dict = Depends(get_current_admin)):
 
 @api_router.put("/admin/medication-orders/{order_id}/status")
 async def update_order_status(order_id: str, data: dict, admin: dict = Depends(get_current_admin)):
-    await db.medication_orders.update_one({"id": order_id}, {"$set": {"status": data["status"]}})
+    update = {"status": data["status"]}
+    if data.get("completed_at") is not None:
+        update["completed_at"] = data["completed_at"]
+    await db.medication_orders.update_one({"id": order_id}, {"$set": update})
     return {"status": "success"}
 
 # Photo consultations (admin)
@@ -377,7 +380,10 @@ async def get_consultations(admin: dict = Depends(get_current_admin)):
 
 @api_router.put("/admin/consultations/{consultation_id}/status")
 async def update_consultation_status(consultation_id: str, data: dict, admin: dict = Depends(get_current_admin)):
-    await db.consultations.update_one({"id": consultation_id}, {"$set": {"status": data["status"]}})
+    update = {"status": data["status"]}
+    if data.get("completed_at") is not None:
+        update["completed_at"] = data["completed_at"]
+    await db.consultations.update_one({"id": consultation_id}, {"$set": update})
     return {"status": "success"}
 
 @api_router.get("/admin/consultations/{consultation_id}/photo")
