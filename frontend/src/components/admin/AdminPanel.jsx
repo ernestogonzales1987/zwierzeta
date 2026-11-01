@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { LogOut, Save, Users, DollarSign, AlertTriangle, Plus, ArrowUp, ArrowDown, Package, Check } from "lucide-react";
+import { LogOut, Save, Users, DollarSign, AlertTriangle, Plus, ArrowUp, ArrowDown, Package, Check, Camera } from "lucide-react";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -10,6 +10,7 @@ export const AdminPanel = ({ onLogout }) => {
   const [pricing, setPricing] = useState([]);
   const [poisons, setPoisons] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [consultations, setConsultations] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -18,16 +19,18 @@ export const AdminPanel = ({ onLogout }) => {
 
   const loadData = async () => {
     try {
-      const [teamRes, pricingRes, poisonsRes, ordersRes] = await Promise.all([
+      const [teamRes, pricingRes, poisonsRes, ordersRes, consultationsRes] = await Promise.all([
         axios.get(`${API}/admin/team`, { withCredentials: true }),
         axios.get(`${API}/admin/pricing`, { withCredentials: true }),
         axios.get(`${API}/admin/poisons`, { withCredentials: true }),
         axios.get(`${API}/admin/medication-orders`, { withCredentials: true }),
+        axios.get(`${API}/admin/consultations`, { withCredentials: true }),
       ]);
       setTeam(teamRes.data.members);
       setPricing(pricingRes.data.items);
       setPoisons(poisonsRes.data.items);
       setOrders(ordersRes.data.orders);
+      setConsultations(consultationsRes.data.consultations);
     } catch (err) {
       console.error(err);
     } finally {
@@ -92,6 +95,17 @@ export const AdminPanel = ({ onLogout }) => {
     }
   };
 
+  const toggleConsultationStatus = async (consultation) => {
+    const newStatus = consultation.status === "done" ? "new" : "done";
+    try {
+      await axios.put(`${API}/admin/consultations/${consultation.id}/status`, { status: newStatus }, { withCredentials: true });
+      const updated = consultations.map((c) => (c.id === consultation.id ? { ...c, status: newStatus } : c));
+      setConsultations(updated);
+    } catch (err) {
+      alert("Błąd zapisu statusu");
+    }
+  };
+
   const addTeamMember = () => {
     const newId = `team-${Date.now()}`;
     setTeam([...team, { id: newId, name: "", spec: "", desc: "", image: "female" }]);
@@ -142,6 +156,7 @@ export const AdminPanel = ({ onLogout }) => {
           {tabBtn("pricing", "Cennik", DollarSign)}
           {tabBtn("poisons", "Baza zatruć", AlertTriangle)}
           {tabBtn("orders", "Zamówienia leków", Package)}
+          {tabBtn("consultations", "Zgłoszenia", Camera)}
         </div>
 
         {activeTab === "team" && (
@@ -402,7 +417,106 @@ export const AdminPanel = ({ onLogout }) => {
             )}
           </div>
         )}
+
+        {activeTab === "consultations" && (
+          <div className="space-y-4">
+            {consultations.length === 0 ? (
+              <div className="bg-[#f7fcf9] border border-dashed border-[#b3d4bf] p-10 text-center text-sm font-mono text-[#666666]" data-testid="admin-consultations-empty">
+                Brak zgłoszeń
+              </div>
+            ) : (
+              consultations.map((consultation) => (
+                <div
+                  key={consultation.id}
+                  className={`bg-[#f7fcf9] border p-6 ${
+                    consultation.status === "done" ? "border-[#b3d4bf] opacity-60" : "border-[#cfe5d6]"
+                  }`}
+                  data-testid={`admin-consultation-${consultation.id}`}
+                >
+                  <div className="flex flex-col md:flex-row gap-6">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <button
+                          onClick={() => toggleConsultationStatus(consultation)}
+                          className={`w-6 h-6 border-2 flex items-center justify-center transition-colors ${
+                            consultation.status === "done"
+                              ? "bg-[#f97316] border-[#f97316]"
+                              : "border-[#b3d4bf] hover:border-[#f97316]"
+                          }`}
+                          data-testid={`admin-consultation-toggle-${consultation.id}`}
+                          aria-label={consultation.status === "done" ? "Oznacz jako nowe" : "Oznacz jako sprawdzone"}
+                        >
+                          {consultation.status === "done" && <Check className="w-4 h-4 text-[#ffffff]" />}
+                        </button>
+                        <div>
+                          <div className="text-sm font-bold font-display uppercase">{consultation.pet_name}</div>
+                          <div className="text-[10px] font-mono text-[#666666]">
+                            {new Date(consultation.created_at).toLocaleString("pl-PL")}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-xs font-mono text-[#444444] space-y-1">
+                        <div><strong>Opiekun:</strong> {consultation.owner_name}</div>
+                        <div><strong>Uwagi:</strong> {consultation.notes || "(brak)"}</div>
+                      </div>
+                    </div>
+                    {consultation.storage_path && (
+                      <div className="flex-shrink-0">
+                        <ConsultationPhoto consultationId={consultation.id} />
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-4 flex justify-end">
+                    <div className={`text-[10px] font-mono uppercase tracking-widest px-3 py-1.5 border ${
+                      consultation.status === "done"
+                        ? "border-[#b3d4bf] text-[#666666]"
+                        : "border-[#f97316] text-[#f97316] font-bold"
+                    }`}>
+                      {consultation.status === "done" ? "Sprawdzone" : "Nowe"}
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
       </div>
     </div>
+  );
+};
+
+const ConsultationPhoto = ({ consultationId }) => {
+  const [photoUrl, setPhotoUrl] = useState(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const loadPhoto = async () => {
+      try {
+        const response = await axios.get(`${API}/admin/consultations/${consultationId}/photo`, {
+          withCredentials: true,
+          responseType: "blob",
+        });
+        const blobUrl = URL.createObjectURL(response.data);
+        setPhotoUrl(blobUrl);
+      } catch (err) {
+        setError(true);
+      }
+    };
+    loadPhoto();
+    return () => {
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+    };
+  }, [consultationId]);
+
+  if (error) return <div className="text-[10px] font-mono text-[#dc2626]">Błąd ładowania zdjęcia</div>;
+  if (!photoUrl) return <div className="text-[10px] font-mono text-[#666666]">Ładowanie...</div>;
+
+  return (
+    <img
+      src={photoUrl}
+      alt="Zdjęcie od opiekuna"
+      className="w-full md:w-48 h-auto border border-[#cfe5d6]"
+      data-testid={`admin-consultation-photo-${consultationId}`}
+    />
   );
 };

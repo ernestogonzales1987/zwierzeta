@@ -205,6 +205,41 @@ async def send_email(*, to: str, subject: str, html: str) -> str | None:
 ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"}
 MAX_PHOTO_BYTES = 8 * 1024 * 1024
 
+# --- Emergent object storage (photos persist in deployed apps) ---
+import requests as _requests
+from fastapi.responses import Response as _Response
+
+STORAGE_BASE = (os.environ.get("INTEGRATION_PROXY_URL") or "").strip() or "https://integrations.emergentagent.com"
+STORAGE_URL = STORAGE_BASE.rstrip("/") + "/objstore/api/v1/storage"
+EMERGENT_KEY = os.environ.get("EMERGENT_LLM_KEY", "")
+APP_NAME = "cztery-lapy"
+storage_key = None
+
+def init_storage(force: bool = False):
+    global storage_key
+    if storage_key and not force:
+        return storage_key
+    resp = _requests.post(f"{STORAGE_URL}/init", json={"emergent_key": EMERGENT_KEY}, timeout=30)
+    resp.raise_for_status()
+    storage_key = resp.json()["storage_key"]
+    return storage_key
+
+def put_object(path: str, data: bytes, content_type: str) -> dict:
+    key = init_storage()
+    resp = _requests.put(
+        f"{STORAGE_URL}/objects/{path}",
+        headers={"X-Storage-Key": key, "Content-Type": content_type},
+        data=data, timeout=120,
+    )
+    resp.raise_for_status()
+    return resp.json()
+
+def get_object(path: str):
+    key = init_storage()
+    resp = _requests.get(f"{STORAGE_URL}/objects/{path}", headers={"X-Storage-Key": key}, timeout=60)
+    resp.raise_for_status()
+    return resp.content, resp.headers.get("Content-Type", "application/octet-stream")
+
 @api_router.post("/consultation")
 async def create_consultation(
     owner_name: str = Form(..., min_length=2, max_length=120),
@@ -212,39 +247,46 @@ async def create_consultation(
     notes: str = Form("", max_length=2000),
     photo: UploadFile | None = File(None),
 ):
-    photo_b64 = None
-    photo_name = None
+    consultation_id = str(uuid.uuid4())
+    photo_filename = None
+    storage_path = None
     if photo and photo.filename:
         if photo.content_type not in ALLOWED_IMAGE_TYPES:
             raise HTTPException(status_code=400, detail="Dozwolone są tylko zdjęcia (JPG, PNG, WEBP).")
         data = await photo.read()
         if len(data) > MAX_PHOTO_BYTES:
             raise HTTPException(status_code=400, detail="Zdjęcie jest za duże (maks. 8 MB).")
-        photo_b64 = base64.b64encode(data).decode()
-        photo_name = photo.filename
+        ext = Path(photo.filename).suffix or ".jpg"
+        photo_filename = photo.filename
+        storage_path = f"{APP_NAME}/photos/{consultation_id}{ext}"
+        result = put_object(storage_path, data, photo.content_type)
+        storage_path = result["path"]
 
     await db.consultations.insert_one({
-        "id": str(uuid.uuid4()),
+        "id": consultation_id,
         "owner_name": owner_name,
         "pet_name": pet_name,
         "notes": notes,
-        "photo_filename": photo_name,
-        "photo_data": photo_b64,
+        "photo_filename": photo_filename,
+        "storage_path": storage_path,
+        "status": "new",
+        "is_deleted": False,
         "created_at": datetime.now(timezone.utc).isoformat(),
     })
 
-    img_html = (f'<p><img src="data:image/jpeg;base64,{photo_b64}" width="400" '
-                f'style="max-width:100%;border:1px solid #ddd" alt="zdjęcie od opiekuna"></p>') if photo_b64 else ""
     html = (f'<table role="presentation" width="100%"><tr><td style="padding:24px;'
             f'font-family:Arial,sans-serif">'
-            f'<h2 style="margin:0 0 12px">Nowe zgłoszenie ze strony — {escape(pet_name)}</h2>'
+            f'<h2 style="margin:0 0 12px">Nowe zgłoszenie ze zdjęciem — {escape(pet_name)}</h2>'
             f'<p><strong>Opiekun:</strong> {escape(owner_name)}<br>'
             f'<strong>Zwierzak:</strong> {escape(pet_name)}</p>'
             f'<p><strong>Uwagi:</strong><br>{escape(notes) or "(brak)"}</p>'
-            f'{img_html}'
-            f'<p style="font-size:12px;color:#888">Wysłano z formularza na stronie przychodni CZTERY ŁAPY.</p>'
+            f'<p style="font-size:14px;background:#fff3cd;padding:12px;border-left:4px solid #f97316">'
+            f'📷 <strong>Nowe zdjęcie do sprawdzenia w panelu administracyjnym</strong>'
+            f'</p>'
+            f'<p style="font-size:12px;color:#888">Wysłano z formularza na stronie przychodni CZTERY ŁAPY. '
+            f'Zdjęcie dostępne w panelu /admin → zakładka Zgłoszenia.</p>'
             f'</td></tr></table>')
-    await send_email(to=CLINIC_EMAIL, subject=f"Zgłoszenie ze strony: {pet_name} ({owner_name})", html=html)
+    await send_email(to=CLINIC_EMAIL, subject=f"Nowe zgłoszenie ze zdjęciem: {pet_name} ({owner_name})", html=html)
     return {"status": "success"}
 
 @api_router.post("/medication-order")
@@ -326,6 +368,25 @@ async def get_medication_orders(admin: dict = Depends(get_current_admin)):
 async def update_order_status(order_id: str, data: dict, admin: dict = Depends(get_current_admin)):
     await db.medication_orders.update_one({"id": order_id}, {"$set": {"status": data["status"]}})
     return {"status": "success"}
+
+# Photo consultations (admin)
+@api_router.get("/admin/consultations")
+async def get_consultations(admin: dict = Depends(get_current_admin)):
+    items = await db.consultations.find({"is_deleted": {"$ne": True}}, {"_id": 0}).sort("created_at", -1).to_list(500)
+    return {"consultations": items}
+
+@api_router.put("/admin/consultations/{consultation_id}/status")
+async def update_consultation_status(consultation_id: str, data: dict, admin: dict = Depends(get_current_admin)):
+    await db.consultations.update_one({"id": consultation_id}, {"$set": {"status": data["status"]}})
+    return {"status": "success"}
+
+@api_router.get("/admin/consultations/{consultation_id}/photo")
+async def get_consultation_photo(consultation_id: str, admin: dict = Depends(get_current_admin)):
+    record = await db.consultations.find_one({"id": consultation_id, "is_deleted": {"$ne": True}})
+    if not record or not record.get("storage_path"):
+        raise HTTPException(status_code=404, detail="Zdjęcie nie znalezione")
+    data, content_type = get_object(record["storage_path"])
+    return _Response(content=data, media_type=content_type)
 
 # Poisons CRUD
 @api_router.get("/admin/poisons")
@@ -420,3 +481,8 @@ async def shutdown_db_client():
 async def startup_db_client():
     await db.users.create_index("email", unique=True)
     await seed_admin()
+    try:
+        init_storage()
+        logger.info("Object storage initialized")
+    except Exception as e:
+        logger.error(f"Storage init failed: {e}")
