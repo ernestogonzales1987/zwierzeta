@@ -1,17 +1,25 @@
 const TEAM = [
   {
-    id: "team-anna",
-    spec: "Interna i chirurgia",
-    name: "lek. wet. Anna Kowalska",
-    desc: "Specjalizuje się w diagnostyce internistycznej psów i kotów oraz nowoczesnych terapiach przewlekłych.",
+    id: "team-sylwia",
+    spec: "Interna, diagnostyka obrazowa, chirurgia",
+    name: "lek. wet. Sylwia Borycka",
+    desc: "Certyfikowana specjalistka diagnostyki obrazowej. Prowadzi internę, diagnostykę USG i RTG oraz zabiegi chirurgiczne.",
     img: "https://images.unsplash.com/photo-1741707039536-113e200f9e0d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1NzZ8MHwxfHNlYXJjaHw0fHxmZW1hbGUlMjB2ZXRlcmluYXJpYW4lMjBwb3J0cmFpdCUyMHNtaWxpbmd8ZW58MHx8fHwxNzkzMjkxODM0fDA&ixlib=rb-4.1.0&q=85&w=600&auto=format",
     alt: "Portret lekarki weterynarii w kitlu",
   },
   {
-    id: "team-piotr",
-    spec: "Diagnostyka obrazowa",
-    name: "lek. wet. Piotr Nowak",
-    desc: "Certyfikowany ultrasonografista z wieloletnią praktyką w kardiologii i radiologii małych zwierząt.",
+    id: "team-magdalena",
+    spec: "Interna, zwierzęta egzotyczne",
+    name: "lek. wet. Magdalena Pabis-Rakiel",
+    desc: "Nieoficjalna specjalistka gryzoni, zajęczowatych oraz zwierząt egzotycznych. Prowadzi internę małych ssaków domowych.",
+    img: "https://images.unsplash.com/photo-1725409796872-8b41e8eca929?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MDV8MHwxfHNlYXJjaHwzfHx2ZXRlcmluYXJpYW4lMjBjYXR8ZW58MHx8fHwxNzkzMjkxODQyfDA&ixlib=rb-4.1.0&q=85&w=600&auto=format",
+    alt: "Lekarka weterynarii podczas badania małego pacjenta",
+  },
+  {
+    id: "team-pawel",
+    spec: "Interna",
+    name: "lek. wet. Paweł Nowotarski",
+    desc: "Prowadzi internę psów i kotów — diagnostykę, leczenie oraz opiekę nad pacjentami przewlekłymi.",
     img: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2NDN8MHwxfHNlYXJjaHwxfHxtYWxlJTIwdmV0ZXJpbmFyaWFuJTIwcG9ydHJhaXQlMjBzdGV0aG9zY29wZXxlbnwwfHx8fDE3OTMyOTE4MzR8MA&ixlib=rb-4.1.0&q=85&w=600&auto=format",
     alt: "Portret lekarza weterynarii ze stetoskopem",
   },
@@ -31,7 +39,7 @@ export const Team = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {TEAM.map((m) => (
             <div
               key={m.id}
