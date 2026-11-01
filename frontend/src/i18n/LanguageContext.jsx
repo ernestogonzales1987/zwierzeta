@@ -2,7 +2,7 @@ import { createContext, useContext, useState } from "react";
 
 export const TRANSLATIONS = {
   pl: {
-    nav: { uslugi: "Usługi", "gdzie-boli": "Gdzie boli", trujace: "Baza zatruć", formularz: "Wyślij zdjęcie", leki: "Leki", cennik: "Cennik", zespol: "Zespół", opinie: "Opinie", poradnik: "Poradnik" },
+    nav: { uslugi: "Usługi", "gdzie-boli": "Gdzie boli", trujace: "Baza zatruć", formularz: "Wyślij zdjęcie", leki: "Zamów leki", cennik: "Cennik", zespol: "Zespół", opinie: "Opinie", poradnik: "Poradnik" },
     header: { call: "Zadzwoń do nas", callMobile: "Zadzwoń: 32 645 76 55" },
     hero: {
       tagline: "Przychodnia weterynaryjna · Chrzanów",
@@ -147,7 +147,7 @@ export const TRANSLATIONS = {
     footer: { tagline: "Przychodnia weterynaryjna, Chrzanów", rights: "Wszystkie prawa zastrzeżone © 2025" },
   },
   en: {
-    nav: { uslugi: "Services", "gdzie-boli": "Where it hurts", trujace: "Poisons", formularz: "Send a photo", leki: "Medication", cennik: "Pricing", zespol: "Team", opinie: "Reviews", poradnik: "Guides" },
+    nav: { uslugi: "Services", "gdzie-boli": "Where it hurts", trujace: "Poisons", formularz: "Send a photo", leki: "Order medication", cennik: "Pricing", zespol: "Team", opinie: "Reviews", poradnik: "Guides" },
     header: { call: "Call us", callMobile: "Call: 32 645 76 55" },
     hero: {
       tagline: "Veterinary clinic · Chrzanów",
