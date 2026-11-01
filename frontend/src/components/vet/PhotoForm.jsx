@@ -12,11 +12,36 @@ export const PhotoForm = () => {
   const [notes, setNotes] = useState("");
   const [photo, setPhoto] = useState(null);
   const [status, setStatus] = useState("idle"); // idle | sending | success | error
+  const [errorMsg, setErrorMsg] = useState("");
   const fileRef = useRef(null);
+
+  const handlePhotoChange = (e) => {
+    const file = e.target.files?.[0] || null;
+    setErrorMsg("");
+    if (file) {
+      if (file.size > 15 * 1024 * 1024) {
+        setStatus("error");
+        setErrorMsg("Zdjęcie jest za duże (maks. 15 MB). Zmniejsz je albo zrób screena.");
+        e.target.value = "";
+        setPhoto(null);
+        return;
+      }
+      if (!file.type.startsWith("image/")) {
+        setStatus("error");
+        setErrorMsg("Dozwolone są tylko zdjęcia (JPG, PNG, WEBP, HEIC).");
+        e.target.value = "";
+        setPhoto(null);
+        return;
+      }
+      setStatus("idle");
+    }
+    setPhoto(file);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus("sending");
+    setErrorMsg("");
     try {
       const fd = new FormData();
       fd.append("owner_name", ownerName);
@@ -25,7 +50,9 @@ export const PhotoForm = () => {
       if (photo) fd.append("photo", photo);
       await axios.post(`${API}/consultation`, fd);
       setStatus("success");
-    } catch {
+    } catch (err) {
+      const detail = err.response?.data?.detail;
+      setErrorMsg(typeof detail === "string" ? detail : "");
       setStatus("error");
     }
   };
@@ -112,7 +139,7 @@ export const PhotoForm = () => {
                   type="file"
                   accept="image/*"
                   capture="environment"
-                  onChange={(e) => setPhoto(e.target.files?.[0] || null)}
+                  onChange={handlePhotoChange}
                   className="hidden"
                   data-testid="photo-form-file"
                 />
@@ -128,7 +155,7 @@ export const PhotoForm = () => {
               </div>
               {status === "error" && (
                 <p className="text-xs font-mono text-[#dc2626]" data-testid="photo-form-error">
-                  {t("photoForm.error")}
+                  {errorMsg || t("photoForm.error")}
                 </p>
               )}
               <button

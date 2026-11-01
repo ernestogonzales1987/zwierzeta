@@ -202,8 +202,8 @@ async def send_email(*, to: str, subject: str, html: str) -> str | None:
         raise HTTPException(status_code=500, detail="Failed to send email")
 
 # --- Photo consultation form ---
-ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"}
-MAX_PHOTO_BYTES = 8 * 1024 * 1024
+MAX_PHOTO_BYTES = 15 * 1024 * 1024
+CONTENT_TYPE_EXT = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/heic": ".heic", "image/heif": ".heif"}
 
 # --- Emergent object storage (photos persist in deployed apps) ---
 import requests as _requests
@@ -251,12 +251,14 @@ async def create_consultation(
     photo_filename = None
     storage_path = None
     if photo and photo.filename:
-        if photo.content_type not in ALLOWED_IMAGE_TYPES:
-            raise HTTPException(status_code=400, detail="Dozwolone są tylko zdjęcia (JPG, PNG, WEBP).")
+        if not (photo.content_type or "").startswith("image/"):
+            raise HTTPException(status_code=400, detail="Dozwolone są tylko zdjęcia (JPG, PNG, WEBP, HEIC).")
         data = await photo.read()
         if len(data) > MAX_PHOTO_BYTES:
-            raise HTTPException(status_code=400, detail="Zdjęcie jest za duże (maks. 8 MB).")
-        ext = Path(photo.filename).suffix or ".jpg"
+            raise HTTPException(status_code=400, detail="Zdjęcie jest za duże (maks. 15 MB).")
+        ext = Path(photo.filename).suffix.lower()
+        if ext not in CONTENT_TYPE_EXT.values():
+            ext = CONTENT_TYPE_EXT.get(photo.content_type, ".jpg")
         photo_filename = photo.filename
         storage_path = f"{APP_NAME}/photos/{consultation_id}{ext}"
         result = put_object(storage_path, data, photo.content_type)
