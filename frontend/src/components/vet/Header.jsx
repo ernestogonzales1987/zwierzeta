@@ -33,7 +33,7 @@ export const Header = () => {
         </nav>
         <div className="flex items-center gap-3">
           <a
-            href="tel:+48123456789"
+            href="tel:+48326457655"
             className="hidden sm:inline-flex items-center gap-2 bg-[#f97316] text-[#ffffff] px-5 py-2.5 rounded-none font-bold text-xs uppercase tracking-wider font-mono hover:bg-[#fb923c] transition-colors"
             data-testid="header-call-button"
           >
@@ -58,8 +58,8 @@ export const Header = () => {
                 {n.label}
               </a>
             ))}
-            <a href="tel:+48123456789" className="text-[#f97316] font-bold" data-testid="mobile-call-button">
-              Zadzwoń: 12 345 67 89
+            <a href="tel:+48326457655" className="text-[#f97316] font-bold" data-testid="mobile-call-button">
+              Zadzwoń: 32 645 76 55
             </a>
           </div>
         </div>

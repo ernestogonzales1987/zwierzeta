@@ -24,7 +24,7 @@ export const Hero = () => {
           </p>
           <div className="d1-fade flex flex-wrap items-center gap-4">
             <a
-              href="tel:+48123456789"
+              href="tel:+48326457655"
               className="bg-[#f97316] text-[#ffffff] px-7 py-3.5 font-bold font-mono text-sm uppercase tracking-wider hover:bg-[#fb923c] transition-colors"
               data-testid="hero-call-button"
             >

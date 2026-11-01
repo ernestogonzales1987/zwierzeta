@@ -106,12 +106,12 @@ export const PoisonChecker = () => {
                   Nie znaleziono w bazie. To nie znaczy, że jest bezpieczne — zadzwoń i zapytaj.
                 </p>
                 <a
-                  href="tel:+48123456789"
+                  href="tel:+48326457655"
                   className="inline-flex items-center gap-2 mt-6 bg-[#f97316] text-[#ffffff] px-6 py-3 font-mono font-bold text-xs uppercase tracking-wider hover:bg-[#fb923c] transition-colors"
                   data-testid="poison-no-results-call"
                 >
                   <Phone className="w-4 h-4" />
-                  Zadzwoń: 12 345 67 89
+                  Zadzwoń: 32 645 76 55
                 </a>
               </div>
             ) : (
@@ -156,12 +156,12 @@ export const PoisonChecker = () => {
             </p>
           </div>
           <a
-            href="tel:+48123456789"
+            href="tel:+48326457655"
             className="inline-flex items-center justify-center gap-3 bg-[#f97316] text-[#ffffff] px-7 py-4 font-mono font-bold text-sm uppercase tracking-wider hover:bg-[#fb923c] transition-colors whitespace-nowrap"
             data-testid="poison-emergency-call"
           >
             <Phone className="w-5 h-5" />
-            Zadzwoń: 12 345 67 89
+            Zadzwoń: 32 645 76 55
           </a>
         </div>
       </div>

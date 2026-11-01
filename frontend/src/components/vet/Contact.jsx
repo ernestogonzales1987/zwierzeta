@@ -28,12 +28,12 @@ export const Contact = () => {
 
           <div className="flex flex-col sm:flex-row gap-4">
             <a
-              href="tel:+48123456789"
+              href="tel:+48326457655"
               className="inline-flex items-center justify-center gap-3 bg-[#f97316] text-[#ffffff] px-8 py-4 font-mono font-bold text-base uppercase tracking-wider hover:bg-[#fb923c] transition-colors"
               data-testid="contact-call-button"
             >
               <Phone className="w-5 h-5" />
-              <span>Zadzwoń: 12 345 67 89</span>
+              <span>Zadzwoń: 32 645 76 55</span>
             </a>
           </div>
         </div>
@@ -71,9 +71,9 @@ export const Contact = () => {
             <div>
               <span className="text-[#666666] block uppercase tracking-wider mb-1">Godziny przyjęć</span>
               <span className="text-sm text-[#111111]" data-testid="clinic-hours">
-                Poniedziałek - Piątek: 08:00 - 20:00
+                Poniedziałek - Piątek: 9:00 - 19:00
                 <br />
-                Sobota: 09:00 - 15:00
+                Sobota: 9:00 - 14:00
               </span>
             </div>
             <div>
