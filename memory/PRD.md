@@ -30,9 +30,10 @@
 - Opinie: sekcja pokazuje 3 ZBLIŻONE do prawdziwych opinie Google (źródło: agregatory, ocena 4,8/5, 400+ opinii) + link do Google Maps; do podmiany na dosłowne cytaty z profilu Google
 
 ## Zaimplementowane (kont.)
+- 2026-11-01: Przełącznik języka PL/EN (cała strona + podstrona poradnika); podstrona /poradnik z linkami do artykułów (lista w /app/frontend/src/articlesData.js); formularz zamówienia leków (#leki) → e-mail na przychodnia@4lapy.vet, temat "przygotowanie/zamówienie leków" (POST /api/medication-order)
 - 2026-11-01: Gdzie boli? (#gdzie-boli) — wybór pies/kot + punkt ciała → usługa, cena, przycisk umówienia; Formularz ze zdjęciem (#formularz) — imię opiekuna, imię zwierzaka, uwagi, foto z telefonu → e-mail na przychodnia@4lapy.vet (Emergent Resend, POST /api/consultation)
 
 ## Backlog
 - P0: prawdziwe zdjęcia lekarzy (podmiana stockowych)
 - P1: dosłowne cytaty opinii Google (wymaga ręcznego skopiowania z profilu)
-- P2: dopracowanie treści opinii, mapa z pinezką pod dokładne drzwi (obecnie pinezka firmy)
+- P2: dopracowanie treści opinii

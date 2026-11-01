@@ -1,0 +1,311 @@
+import { createContext, useContext, useState } from "react";
+
+export const TRANSLATIONS = {
+  pl: {
+    nav: { uslugi: "Usługi", "gdzie-boli": "Gdzie boli", trujace: "Baza zatruć", formularz: "Wyślij zdjęcie", leki: "Leki", cennik: "Cennik", zespol: "Zespół", opinie: "Opinie", poradnik: "Poradnik" },
+    header: { call: "Zadzwoń do nas", callMobile: "Zadzwoń: 32 645 76 55" },
+    hero: {
+      tagline: "Przychodnia weterynaryjna · Chrzanów",
+      h1a: "Zdrowie Twojego", h1b: "Zwierzaka Bez", h1c: "Kompromisów.",
+      sub: "Kompleksowa opieka medyczna, przejrzysty cennik i spokojna atmosfera podczas każdej wizyty.",
+      call: "Zadzwoń teraz", pricing: "Zobacz cennik",
+      room: "GABINET ZABIEGOWY", caption: "Nowoczesny gabinet zabiegowy",
+      station: "STANOWISKO DIAGNOSTYCZNE", stationRight: "RTG / USG / KREW",
+      imgAlt: "Weterynarz podczas badania psa w nowoczesnym gabinecie",
+    },
+    marquee: [
+      { text: "✦ DIAGNOSTYKA USG/RTG", accent: true }, { text: "•", accent: false },
+      { text: "SZCZEPIENIA I PROFILAKTYKA", accent: false }, { text: "•", accent: false },
+      { text: "✦ CHIRURGIA MIĘKKA", accent: true }, { text: "•", accent: false },
+      { text: "STOMATOLOGIA ZWIERZĄT", accent: false }, { text: "•", accent: false },
+      { text: "✦ BADANIA KRWI NA MIEJSCU", accent: true }, { text: "•", accent: false },
+    ],
+    services: {
+      eyebrow: "Oddziały i zabiegi", title: "Nasze Usługi",
+      side: "Pełen zakres opieki internistycznej, chirurgicznej i profilaktycznej dla psów i kotów.",
+      cards: [
+        { id: "service-profylaktyka", num: "01 / PROFILAKTYKA", title: "Szczepienia i Przeglądy", desc: "Okresowe kontrole, szczepienia ochronne, odrobaczanie oraz chipowanie zwierząt.", price: "Od 90 zł", caption: "Profilaktyka i interna", alt: "Badanie profilaktyczne kota na stole weterynaryjnym" },
+        { id: "service-diagnostyka", num: "02 / DIAGNOSTYKA", title: "USG, RTG i Krew", desc: "Wyniki badań krwi w 20 minut na miejscu oraz precyzyjna aparatura USG.", price: "Od 140 zł", caption: "Diagnostyka obrazowa", alt: "Aparat USG podczas badania psa" },
+        { id: "service-zabiegi", num: "03 / ZABIEGI", title: "Chirurgia i Zęby", desc: "Sanacja jamy ustnej, ekstrakcje oraz planowe zabiegi chirurgii miękkiej.", price: "Od 220 zł", caption: "Stomatologia i chirurgia", alt: "Czyszczenie zębów psa w klinice weterynaryjnej" },
+      ],
+    },
+    symptoms: {
+      eyebrow: "Szybka podpowiedź", title: "Gdzie boli?",
+      side: "Wskaż miejsce, które Cię niepokoi — podpowiemy, czym się zajmiemy i ile to kosztuje.",
+      pets: { pies: "Pies", kot: "Kot" },
+      cost: "Koszt:", book: "Umów: 32 645 76 55",
+      data: {
+        pies: [
+          { key: "oczy", label: "Oczy", service: "Konsultacja internistyczna", price: "90 zł", note: "Łzawienie, zaczerwienienie, mrużenie — urazów oka nie odkładaj." },
+          { key: "uszy", label: "Uszy", service: "Konsultacja internistyczna", price: "90 zł", note: "Drapanie, potrząsanie głową, nieprzyjemny zapach — sprawdzimy uszy i wydzielinę." },
+          { key: "zeby", label: "Zęby", service: "Sanacja zębów", price: "od 362 zł", note: "Kamień nazębny, brązowy osad, nieświeży oddech — wycenimy po oględzinach." },
+          { key: "brzuch", label: "Brzuch", service: "Badanie USG całej jamy brzusznej", price: "160 zł", note: "Wymioty, biegunka, wzdęcie — USG pokaże, co się dzieje w środku." },
+          { key: "skora", label: "Skóra i sierść", service: "Konsultacja internistyczna", price: "90 zł", note: "Świąd, wypadanie sierści, zmiany na skórze — dobierzemy diagnostykę." },
+          { key: "stawy", label: "Stawy i łapy", service: "Konsultacja internistyczna", price: "90 zł", note: "Kulawizna, niechęć do ruchu — ocenimy stawy i w razie potrzeby skierujemy na RTG." },
+        ],
+        kot: [
+          { key: "oczy", label: "Oczy", service: "Konsultacja internistyczna", price: "90 zł", note: "Łzawienie, zmrużone oko, trzecia powieka — warto zbadać szybko." },
+          { key: "zeby", label: "Zęby", service: "Sanacja zębów", price: "od 362 zł", note: "Niechęć do jedzenia, ślinienie, nieświeży oddech — koty często ukrywają ból zębów." },
+          { key: "brzuch", label: "Brzuch", service: "Badanie USG całej jamy brzusznej", price: "160 zł", note: "Wymioty, zaparcia, brak apetytu — USG to pierwszy krok diagnostyki." },
+          { key: "pecherz", label: "Pęcherz", service: "Konsultacja internistyczna", price: "90 zł", note: "Częste siusianie, siusianie poza kuwetą, krew w moczu — u kocura to nagły przypadek." },
+          { key: "skora", label: "Sierść", service: "Konsultacja internistyczna", price: "90 zł", note: "Wylizane miejsca, matowa sierść, zmiany skórne — sprawdzimy przyczynę." },
+          { key: "nerki", label: "Nerki", service: "Badanie USG całej jamy brzusznej", price: "160 zł", note: "Starszy kot pije więcej i chudnie? Warto sprawdzić nerki i tarczycę." },
+        ],
+      },
+    },
+    poison: {
+      eyebrow: "Baza zatruć", title: "Zjadł coś, czego nie powinien?",
+      side: "Sprawdź w bazie 35 produktów i roślin. Jeśli to coś groźnego — nie czekaj, dzwoń.",
+      searchPlaceholder: "Co zjadł Twój pupil?",
+      filters: { wszystkie: "Wszystkie", pies: "Pies", kot: "Kot" },
+      popular: "Często sprawdzane:",
+      idle: "Wpisz nazwę produktu, wybierz z listy często sprawdzanych albo filtruj po zwierzęciu.",
+      noResults: "Nie znaleziono w bazie. To nie znaczy, że jest bezpieczne — zadzwoń i zapytaj.",
+      noResultsCall: "Zadzwoń: 32 645 76 55",
+      pilne: "Pilne", uwaga: "Uwaga", appliesTo: "Dotyczy:",
+      petLabels: { pies: "Pies", kot: "Kot", oba: "Pies i kot" },
+      emergencyTitle: "Coś z listy? Nie czekaj na objawy.",
+      emergencyText: "W zatruciach liczy się każda godzina. Zadzwoń, powiedz co i ile zjadł pupil — podpowiemy, co robić po drodze. Nie wywołuj wymiotów na własną rękę.",
+      emergencyCall: "Zadzwoń: 32 645 76 55",
+    },
+    photoForm: {
+      eyebrow: "Szybka konsultacja",
+      title: "Nie wiesz, czy się stresować zmianą na ciele lub ranką?",
+      side: "Prześlij do nas zdjęcie, a podpowiemy, jak pilny jest to stan. Odpowiadamy w godzinach przyjęć — w nagłych przypadkach dzwoń od razu.",
+      ownerLabel: "Imię i nazwisko opiekuna", ownerPlaceholder: "np. Anna Kowalska",
+      petLabel: "Imię zwierzaka", petPlaceholder: "np. Burek",
+      notesLabel: "Uwagi — od kiedy, gdzie, jak się zachowuje", notesPlaceholder: "Opisz zmianę lub rankę...",
+      photoLabel: "Zdjęcie (z telefonu)", choosePhoto: "Wybierz zdjęcie",
+      submit: "Wyślij zgłoszenie", sending: "Wysyłanie...",
+      successTitle: "Zgłoszenie wysłane",
+      successText: "Dziękujemy — odezwiemy się najszybciej, jak to możliwe. Jeśli stan pupila się pogarsza, zadzwoń:",
+      error: "Nie udało się wysłać. Spróbuj ponownie albo zadzwoń: 32 645 76 55.",
+    },
+    medForm: {
+      eyebrow: "Zamówienie leków",
+      title: "Proszę o przygotowanie/zamówienie dla mnie leków",
+      side: "Wpisz, jakich leków lub produktów potrzebujesz — przygotujemy je do odbioru albo zamówimy i oddzwonimy.",
+      ownerLabel: "Imię i nazwisko", ownerPlaceholder: "np. Anna Kowalska",
+      petLabel: "Imię zwierzaka", petPlaceholder: "np. Burek",
+      needsLabel: "Czego potrzebujesz?", needsPlaceholder: "Wpisz nazwy leków, dawkowanie, ilość...",
+      submit: "Wyślij zamówienie", sending: "Wysyłanie...",
+      successTitle: "Zamówienie wysłane",
+      successText: "Dziękujemy — potwierdzimy dostępność i oddzwonimy. W pilnych sprawach zadzwoń:",
+      error: "Nie udało się wysłać. Spróbuj ponownie albo zadzwoń: 32 645 76 55.",
+    },
+    pricing: {
+      eyebrow: "Transparentne stawki", title: "Przejrzysty Cennik Usług",
+      primaryTitle: "Wizyty i Konsultacje", secondaryTitle: "Diagnostyka i Zabiegi",
+      primary: [
+        { name: "Konsultacja internistyczna", price: "90 zł" },
+        { name: "Wizyta kontrolna (w trakcie leczenia)", price: "45 zł" },
+        { name: "Szczepienie psa / kota", price: "70 zł" },
+        { name: "Elektroniczne znakowanie (czip)", price: "160 zł" },
+        { name: "Czip z pomiarem temperatury", price: "190 zł" },
+      ],
+      secondary: [
+        { name: "Badanie USG całej jamy brzusznej", price: "160 zł" },
+        { name: "Badanie USG skupione na 1 organie", price: "80 zł" },
+        { name: "Sanacja zębów", price: "od 362 zł" },
+        { name: "Kastracja kota", price: "285 zł" },
+        { name: "Sterylizacja kotki", price: "405 zł" },
+        { name: "Kastracja psa", price: "cena zależna od wagi" },
+        { name: "Sterylizacja suki", price: "cena zależna od wagi" },
+      ],
+    },
+    team: {
+      eyebrow: "Lekarze prowadzący", title: "Nasz Zespół",
+      side: "Doświadczenie, empatia i stałe podnoszenie kwalifikacji medycznych.",
+      figcaption: "Lek. weterynarii",
+      members: [
+        { id: "team-sylwia", spec: "Interna, diagnostyka obrazowa, chirurgia", name: "lek. wet. Sylwia Borycka", desc: "Certyfikowana specjalistka diagnostyki obrazowej. Prowadzi internę, diagnostykę USG i RTG oraz zabiegi chirurgiczne." },
+        { id: "team-magdalena", spec: "Interna, zwierzęta egzotyczne", name: "lek. wet. Magdalena Pabis-Rakiel", desc: "Nieoficjalna specjalistka gryzoni, zajęczowatych oraz zwierząt egzotycznych. Prowadzi internę małych ssaków domowych." },
+        { id: "team-pawel", spec: "Interna", name: "lek. wet. Paweł Nowotarski", desc: "Prowadzi internę psów i kotów — diagnostykę, leczenie oraz opiekę nad pacjentami przewlekłymi." },
+      ],
+    },
+    reviews: {
+      eyebrow: "Opiekunowie o nas", title: "Opinie Klientów",
+      rating: "· ponad 400 opinii w Google", googleLink: "Wszystkie opinie w Google",
+      starsLabel: "5 na 5 gwiazdek",
+      items: [
+        { id: "review-1", text: "Profesjonalna opieka od samego wejścia. Lekarz spokojnie wszystko wytłumaczył, pies wyszedł z gabinetu merdając ogonem. Widać, że to fachowcy z sercem do zwierząt.", author: "Opiekun psa", source: "Opinia z Google" },
+        { id: "review-2", text: "Świetna komunikacja — przed zabiegiem wszystko omówione, a po nim telefon z pytaniem, jak czuje się pacjent. Czuję, że mój kot jest w dobrych rękach.", author: "Opiekunka kota", source: "Opinia z Google" },
+        { id: "review-3", text: "Miła i empatyczna obsługa, szybkie terminy i ceny zgodne z cennikiem. Polecam każdemu opiekunowi z okolicy.", author: "Opiekunka psa", source: "Opinia z Google" },
+      ],
+    },
+    contact: {
+      eyebrow: "Kontakt bezpośredni", title: "Umów Wizytę Dla Pupila",
+      differentiator: "Przyjmujemy pacjentów po wcześniejszym kontakcie telefonicznym, co pozwala uniknąć stresujących kolejek w poczekalni.",
+      call: "Zadzwoń: 32 645 76 55",
+      infoTitle: "Informacje o przychodni",
+      locationLabel: "Lokalizacja", hoursLabel: "Godziny przyjęć", patientsLabel: "Pacjenci",
+      hours1: "Poniedziałek - Piątek: 9:00 - 19:00", hours2: "Sobota: 9:00 - 14:00",
+      patients: "Psy, koty i małe ssaki domowe",
+      navigate: "Nawiguj do przychodni",
+      mapTitle: "Mapa dojazdu — CZTERY ŁAPY, ul. Mieszka I 9c, Chrzanów",
+    },
+    footer: { tagline: "Przychodnia weterynaryjna, Chrzanów", rights: "Wszystkie prawa zastrzeżone © 2025" },
+  },
+  en: {
+    nav: { uslugi: "Services", "gdzie-boli": "Where it hurts", trujace: "Poisons", formularz: "Send a photo", leki: "Medication", cennik: "Pricing", zespol: "Team", opinie: "Reviews", poradnik: "Guides" },
+    header: { call: "Call us", callMobile: "Call: 32 645 76 55" },
+    hero: {
+      tagline: "Veterinary clinic · Chrzanów",
+      h1a: "Your Pet's Health", h1b: "Without", h1c: "Compromise.",
+      sub: "Complete medical care, transparent pricing and a calm atmosphere at every visit.",
+      call: "Call now", pricing: "See pricing",
+      room: "TREATMENT ROOM", caption: "Modern treatment room",
+      station: "DIAGNOSTIC STATION", stationRight: "X-RAY / ULTRASOUND / BLOOD",
+      imgAlt: "Veterinarian examining a dog in a modern treatment room",
+    },
+    marquee: [
+      { text: "✦ ULTRASOUND & X-RAY", accent: true }, { text: "•", accent: false },
+      { text: "VACCINATIONS & PREVENTION", accent: false }, { text: "•", accent: false },
+      { text: "✦ SOFT TISSUE SURGERY", accent: true }, { text: "•", accent: false },
+      { text: "VETERINARY DENTISTRY", accent: false }, { text: "•", accent: false },
+      { text: "✦ ON-SITE BLOOD TESTS", accent: true }, { text: "•", accent: false },
+    ],
+    services: {
+      eyebrow: "Departments & procedures", title: "Our Services",
+      side: "Full range of internal, surgical and preventive care for dogs and cats.",
+      cards: [
+        { id: "service-profylaktyka", num: "01 / PREVENTION", title: "Vaccinations & Check-ups", desc: "Regular check-ups, vaccinations, deworming and microchipping.", price: "From 90 zł", caption: "Prevention & internal medicine", alt: "Preventive examination of a cat on a vet table" },
+        { id: "service-diagnostyka", num: "02 / DIAGNOSTICS", title: "Ultrasound, X-ray & Blood", desc: "Blood test results in 20 minutes on site and precise ultrasound equipment.", price: "From 140 zł", caption: "Imaging diagnostics", alt: "Ultrasound machine during a dog examination" },
+        { id: "service-zabiegi", num: "03 / PROCEDURES", title: "Surgery & Dentistry", desc: "Dental scaling, extractions and planned soft tissue surgery.", price: "From 220 zł", caption: "Dentistry & surgery", alt: "Dog teeth cleaning at a veterinary clinic" },
+      ],
+    },
+    symptoms: {
+      eyebrow: "Quick guidance", title: "Where does it hurt?",
+      side: "Point to the area that worries you — we'll tell you what we'll do and how much it costs.",
+      pets: { pies: "Dog", kot: "Cat" },
+      cost: "Cost:", book: "Book: 32 645 76 55",
+      data: {
+        pies: [
+          { key: "oczy", label: "Eyes", service: "Internal medicine consultation", price: "90 zł", note: "Tearing, redness, squinting — don't postpone eye injuries." },
+          { key: "uszy", label: "Ears", service: "Internal medicine consultation", price: "90 zł", note: "Scratching, head shaking, bad smell — we'll check the ears and discharge." },
+          { key: "zeby", label: "Teeth", service: "Dental scaling", price: "from 362 zł", note: "Tartar, brown buildup, bad breath — we'll quote after an examination." },
+          { key: "brzuch", label: "Belly", service: "Full abdominal ultrasound", price: "160 zł", note: "Vomiting, diarrhea, bloating — ultrasound shows what's going on inside." },
+          { key: "skora", label: "Skin & coat", service: "Internal medicine consultation", price: "90 zł", note: "Itching, hair loss, skin changes — we'll choose the right diagnostics." },
+          { key: "stawy", label: "Joints & paws", service: "Internal medicine consultation", price: "90 zł", note: "Limping, reluctance to move — we'll assess the joints and refer for X-ray if needed." },
+        ],
+        kot: [
+          { key: "oczy", label: "Eyes", service: "Internal medicine consultation", price: "90 zł", note: "Tearing, squinting, third eyelid — worth examining quickly." },
+          { key: "zeby", label: "Teeth", service: "Dental scaling", price: "from 362 zł", note: "Reluctance to eat, drooling, bad breath — cats often hide tooth pain." },
+          { key: "brzuch", label: "Belly", service: "Full abdominal ultrasound", price: "160 zł", note: "Vomiting, constipation, loss of appetite — ultrasound is the first diagnostic step." },
+          { key: "pecherz", label: "Bladder", service: "Internal medicine consultation", price: "90 zł", note: "Frequent urination, urinating outside the litter box, blood in urine — an emergency in male cats." },
+          { key: "skora", label: "Coat", service: "Internal medicine consultation", price: "90 zł", note: "Overgroomed spots, dull coat, skin changes — we'll find the cause." },
+          { key: "nerki", label: "Kidneys", service: "Full abdominal ultrasound", price: "160 zł", note: "Senior cat drinking more and losing weight? Worth checking kidneys and thyroid." },
+        ],
+      },
+    },
+    poison: {
+      eyebrow: "Poison database", title: "Did your pet eat something it shouldn't?",
+      side: "Check our database of 35 products and plants. If it's something dangerous — don't wait, call.",
+      searchPlaceholder: "What did your pet eat?",
+      filters: { wszystkie: "All", pies: "Dog", kot: "Cat" },
+      popular: "Frequently checked:",
+      idle: "Type a product name, pick from frequently checked items or filter by animal.",
+      noResults: "Not found in the database. That doesn't mean it's safe — call and ask.",
+      noResultsCall: "Call: 32 645 76 55",
+      pilne: "Urgent", uwaga: "Caution", appliesTo: "Applies to:",
+      petLabels: { pies: "Dog", kot: "Cat", oba: "Dog and cat" },
+      emergencyTitle: "Something from the list? Don't wait for symptoms.",
+      emergencyText: "Every hour counts in poisoning. Call, tell us what and how much your pet ate — we'll advise what to do on the way. Don't induce vomiting on your own.",
+      emergencyCall: "Call: 32 645 76 55",
+    },
+    photoForm: {
+      eyebrow: "Quick consultation",
+      title: "Not sure whether to worry about a lump or a wound?",
+      side: "Send us a photo and we'll tell you how urgent it is. We reply during opening hours — in emergencies, call right away.",
+      ownerLabel: "Owner's full name", ownerPlaceholder: "e.g. Jane Smith",
+      petLabel: "Pet's name", petPlaceholder: "e.g. Rex",
+      notesLabel: "Notes — since when, where, how is your pet behaving", notesPlaceholder: "Describe the change or wound...",
+      photoLabel: "Photo (from your phone)", choosePhoto: "Choose a photo",
+      submit: "Send request", sending: "Sending...",
+      successTitle: "Request sent",
+      successText: "Thank you — we'll get back to you as soon as possible. If your pet's condition worsens, call:",
+      error: "Sending failed. Please try again or call: 32 645 76 55.",
+    },
+    medForm: {
+      eyebrow: "Medication order",
+      title: "Please prepare/order medication for me",
+      side: "Tell us which medications or products you need — we'll prepare them for pickup or order them and call you back.",
+      ownerLabel: "Full name", ownerPlaceholder: "e.g. Jane Smith",
+      petLabel: "Pet's name", petPlaceholder: "e.g. Rex",
+      needsLabel: "What do you need?", needsPlaceholder: "Enter medication names, dosage, quantity...",
+      submit: "Send order", sending: "Sending...",
+      successTitle: "Order sent",
+      successText: "Thank you — we'll confirm availability and call you back. For urgent matters, call:",
+      error: "Sending failed. Please try again or call: 32 645 76 55.",
+    },
+    pricing: {
+      eyebrow: "Transparent pricing", title: "Transparent Price List",
+      primaryTitle: "Visits & Consultations", secondaryTitle: "Diagnostics & Procedures",
+      primary: [
+        { name: "Internal medicine consultation", price: "90 zł" },
+        { name: "Follow-up visit (during treatment)", price: "45 zł" },
+        { name: "Dog/cat vaccination", price: "70 zł" },
+        { name: "Microchipping", price: "160 zł" },
+        { name: "Temperature-reading microchip", price: "190 zł" },
+      ],
+      secondary: [
+        { name: "Full abdominal ultrasound", price: "160 zł" },
+        { name: "Focused single-organ ultrasound", price: "80 zł" },
+        { name: "Dental scaling", price: "from 362 zł" },
+        { name: "Male cat neutering", price: "285 zł" },
+        { name: "Female cat spaying", price: "405 zł" },
+        { name: "Male dog neutering", price: "price depends on weight" },
+        { name: "Female dog spaying", price: "price depends on weight" },
+      ],
+    },
+    team: {
+      eyebrow: "Our doctors", title: "Our Team",
+      side: "Experience, empathy and continuous improvement of medical qualifications.",
+      figcaption: "Veterinary surgeon",
+      members: [
+        { id: "team-sylwia", spec: "Internal medicine, imaging diagnostics, surgery", name: "Sylwia Borycka, DVM", desc: "Certified imaging diagnostics specialist. Runs internal medicine, ultrasound and X-ray diagnostics and surgical procedures." },
+        { id: "team-magdalena", spec: "Internal medicine, exotic pets", name: "Magdalena Pabis-Rakiel, DVM", desc: "Informal specialist in rodents, lagomorphs and exotic animals. Provides internal medicine care for small household mammals." },
+        { id: "team-pawel", spec: "Internal medicine", name: "Paweł Nowotarski, DVM", desc: "Provides internal medicine care for dogs and cats — diagnostics, treatment and care for chronic patients." },
+      ],
+    },
+    reviews: {
+      eyebrow: "What owners say", title: "Client Reviews",
+      rating: "· over 400 Google reviews", googleLink: "All reviews on Google",
+      starsLabel: "5 out of 5 stars",
+      items: [
+        { id: "review-1", text: "Professional care from the moment you walk in. The vet calmly explained everything and the dog left the office wagging his tail. You can tell they are professionals with a heart for animals.", author: "Dog owner", source: "Google review" },
+        { id: "review-2", text: "Great communication — everything discussed before the procedure, and a phone call afterwards asking how the patient is feeling. I feel my cat is in good hands.", author: "Cat owner", source: "Google review" },
+        { id: "review-3", text: "Kind and empathetic staff, quick appointments and prices matching the price list. I recommend it to every pet owner in the area.", author: "Dog owner", source: "Google review" },
+      ],
+    },
+    contact: {
+      eyebrow: "Direct contact", title: "Book a Visit for Your Pet",
+      differentiator: "We see patients after prior phone contact, which helps avoid stressful queues in the waiting room.",
+      call: "Call: 32 645 76 55",
+      infoTitle: "Clinic information",
+      locationLabel: "Location", hoursLabel: "Opening hours", patientsLabel: "Patients",
+      hours1: "Monday - Friday: 9:00 AM - 7:00 PM", hours2: "Saturday: 9:00 AM - 2:00 PM",
+      patients: "Dogs, cats and small household mammals",
+      navigate: "Navigate to the clinic",
+      mapTitle: "Directions map — CZTERY ŁAPY, ul. Mieszka I 9c, Chrzanów",
+    },
+    footer: { tagline: "Veterinary clinic, Chrzanów", rights: "All rights reserved © 2025" },
+  },
+};
+
+const LanguageContext = createContext({ lang: "pl", setLang: () => {}, t: (k) => k });
+
+export const LanguageProvider = ({ children }) => {
+  const [lang, setLang] = useState(() => localStorage.getItem("vet-lang") || "pl");
+  const changeLang = (l) => {
+    setLang(l);
+    localStorage.setItem("vet-lang", l);
+  };
+  const t = (key) => {
+    const val = key.split(".").reduce((acc, part) => (acc != null ? acc[part] : undefined), TRANSLATIONS[lang]);
+    return val !== undefined ? val : key;
+  };
+  return <LanguageContext.Provider value={{ lang, setLang: changeLang, t }}>{children}</LanguageContext.Provider>;
+};
+
+export const useLanguage = () => useContext(LanguageContext);

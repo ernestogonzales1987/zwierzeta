@@ -1,16 +1,10 @@
 import { useMemo, useState } from "react";
 import { Search, Phone, AlertTriangle, AlertCircle } from "lucide-react";
 import { POISONS, POPULAR } from "./poisonData";
-
-const FILTERS = [
-  { key: "wszystkie", label: "Wszystkie" },
-  { key: "pies", label: "Pies" },
-  { key: "kot", label: "Kot" },
-];
-
-const PET_LABEL = { pies: "Pies", kot: "Kot", oba: "Pies i kot" };
+import { useLanguage } from "@/i18n/LanguageContext";
 
 export const PoisonChecker = () => {
+  const { t, lang } = useLanguage();
   const [query, setQuery] = useState("");
   const [pet, setPet] = useState("wszystkie");
 
@@ -22,24 +16,32 @@ export const PoisonChecker = () => {
     return POISONS.filter((p) => {
       const matchesPet = pet === "wszystkie" || p.pets === pet || p.pets === "oba";
       const matchesQuery =
-        q === "" || p.name.toLowerCase().includes(q) || p.note.toLowerCase().includes(q);
+        q === "" ||
+        p.name.toLowerCase().includes(q) ||
+        p.note.toLowerCase().includes(q) ||
+        p.nameEn.toLowerCase().includes(q) ||
+        p.noteEn.toLowerCase().includes(q);
       return matchesPet && matchesQuery;
     });
   }, [query, pet]);
+
+  const FILTERS = [
+    { key: "wszystkie", label: t("poison.filters.wszystkie") },
+    { key: "pies", label: t("poison.filters.pies") },
+    { key: "kot", label: t("poison.filters.kot") },
+  ];
 
   return (
     <section id="trujace" className="bg-[#f7fcf9] text-[#111111] py-24 md:py-32 border-b border-[#cfe5d6]" data-testid="poison-section">
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div>
-            <span className="text-xs font-mono uppercase tracking-widest text-[#f97316]">Baza zatruć</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-[#f97316]">{t("poison.eyebrow")}</span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-display uppercase tracking-tight mt-2 text-balance" data-testid="poison-heading">
-              Zjadł coś, czego nie powinien?
+              {t("poison.title")}
             </h2>
           </div>
-          <p className="text-sm font-mono text-[#666666] max-w-xs">
-            Sprawdź w bazie {POISONS.length} produktów i roślin. Jeśli to coś groźnego — nie czekaj, dzwoń.
-          </p>
+          <p className="text-sm font-mono text-[#666666] max-w-xs">{t("poison.side")}</p>
         </div>
 
         <div className="bg-[#e9f7ee] border border-[#cfe5d6] p-6 sm:p-8 mb-8">
@@ -50,7 +52,7 @@ export const PoisonChecker = () => {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Co zjadł Twój pupil?"
+                placeholder={t("poison.searchPlaceholder")}
                 className="w-full bg-[#f7fcf9] border border-[#b3d4bf] text-[#111111] font-mono text-sm pl-11 pr-4 py-3.5 placeholder:text-[#666666] focus:outline-none focus:border-[#f97316] transition-colors rounded-none"
                 data-testid="poison-search-input"
               />
@@ -74,86 +76,88 @@ export const PoisonChecker = () => {
           </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-2" data-testid="poison-popular">
-            <span className="text-[11px] font-mono uppercase tracking-widest text-[#666666] mr-1">Często sprawdzane:</span>
-            {POPULAR.map((name) => (
-              <button
-                key={name}
-                onClick={() => setQuery(name.split(",")[0])}
-                className="px-3 py-1.5 border border-[#b3d4bf] text-xs font-mono text-[#444444] hover:border-[#f97316] hover:text-[#f97316] transition-colors rounded-none"
-                data-testid={`poison-chip-${name.split(",")[0].toLowerCase().replace(/\s+/g, "-")}`}
-              >
-                {name}
-              </button>
-            ))}
+            <span className="text-[11px] font-mono uppercase tracking-widest text-[#666666] mr-1">{t("poison.popular")}</span>
+            {POPULAR.map((name) => {
+              const item = POISONS.find((p) => p.name === name);
+              return (
+                <button
+                  key={name}
+                  onClick={() => setQuery(name.split(",")[0])}
+                  className="px-3 py-1.5 border border-[#b3d4bf] text-xs font-mono text-[#444444] hover:border-[#f97316] hover:text-[#f97316] transition-colors rounded-none"
+                  data-testid={`poison-chip-${name.split(",")[0].toLowerCase().replace(/\s+/g, "-")}`}
+                >
+                  {lang === "en" && item ? item.nameEn : name}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {!active ? (
           <div className="bg-[#e9f7ee] border border-dashed border-[#b3d4bf] p-10 text-center" data-testid="poison-idle-state">
-            <p className="text-sm font-mono text-[#666666] max-w-md mx-auto">
-              Wpisz nazwę produktu, wybierz z listy często sprawdzanych albo filtruj po zwierzęciu.
-            </p>
+            <p className="text-sm font-mono text-[#666666] max-w-md mx-auto">{t("poison.idle")}</p>
           </div>
         ) : (
           <>
             <div className="text-xs font-mono text-[#666666] uppercase tracking-widest mb-4" data-testid="poison-results-count">
-              {results.length === 0 ? "Brak wyników" : `${results.length} ${results.length === 1 ? "wynik" : results.length < 5 ? "wyniki" : "wyników"}`}
+              {results.length === 0
+                ? (lang === "en" ? "No results" : "Brak wyników")
+                : lang === "en"
+                  ? `${results.length} ${results.length === 1 ? "result" : "results"}`
+                  : `${results.length} ${results.length === 1 ? "wynik" : results.length < 5 ? "wyniki" : "wyników"}`}
             </div>
 
             {results.length === 0 ? (
               <div className="bg-[#e9f7ee] border border-[#cfe5d6] p-10 text-center" data-testid="poison-no-results">
-                <p className="text-sm font-mono text-[#444444] max-w-md mx-auto">
-                  Nie znaleziono w bazie. To nie znaczy, że jest bezpieczne — zadzwoń i zapytaj.
-                </p>
+                <p className="text-sm font-mono text-[#444444] max-w-md mx-auto">{t("poison.noResults")}</p>
                 <a
                   href="tel:+48326457655"
                   className="inline-flex items-center gap-2 mt-6 bg-[#f97316] text-[#ffffff] px-6 py-3 font-mono font-bold text-xs uppercase tracking-wider hover:bg-[#fb923c] transition-colors"
                   data-testid="poison-no-results-call"
                 >
                   <Phone className="w-4 h-4" />
-                  Zadzwoń: 32 645 76 55
+                  {t("poison.noResultsCall")}
                 </a>
               </div>
             ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="poison-results">
-            {results.map((p) => (
-              <div
-                key={p.name}
-                className="bg-[#f7fcf9] border border-[#cfe5d6] p-5 hover:border-[#f97316] transition-colors"
-                data-testid={`poison-card-${p.name.split(",")[0].toLowerCase().replace(/[^a-ząćęłńóśźż0-9]+/g, "-")}`}
-              >
-                <div className="flex items-start justify-between gap-3 mb-2">
-                  <h3 className="text-base font-bold uppercase font-display leading-tight">{p.name}</h3>
-                  {p.severity === "pilne" ? (
-                    <span className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#dc2626] whitespace-nowrap">
-                      <AlertTriangle className="w-3.5 h-3.5" />
-                      Pilne
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="poison-results">
+                {results.map((p) => (
+                  <div
+                    key={p.name}
+                    className="bg-[#f7fcf9] border border-[#cfe5d6] p-5 hover:border-[#f97316] transition-colors"
+                    data-testid={`poison-card-${p.name.split(",")[0].toLowerCase().replace(/[^a-ząćęłńóśźż0-9]+/g, "-")}`}
+                  >
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <h3 className="text-base font-bold uppercase font-display leading-tight">
+                        {lang === "en" ? p.nameEn : p.name}
+                      </h3>
+                      {p.severity === "pilne" ? (
+                        <span className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#dc2626] whitespace-nowrap">
+                          <AlertTriangle className="w-3.5 h-3.5" />
+                          {t("poison.pilne")}
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#d97706] whitespace-nowrap">
+                          <AlertCircle className="w-3.5 h-3.5" />
+                          {t("poison.uwaga")}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-[#444444] leading-relaxed mb-3">{lang === "en" ? p.noteEn : p.note}</p>
+                    <span className="text-[10px] font-mono uppercase tracking-widest text-[#666666] border-t border-[#ddf0e4] pt-3 block">
+                      {t("poison.appliesTo")} {t(`poison.petLabels.${p.pets}`)}
                     </span>
-                  ) : (
-                    <span className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-[#d97706] whitespace-nowrap">
-                      <AlertCircle className="w-3.5 h-3.5" />
-                      Uwaga
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-[#444444] leading-relaxed mb-3">{p.note}</p>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#666666] border-t border-[#cfe5d6] pt-3 block">
-                  Dotyczy: {PET_LABEL[p.pets]}
-                </span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
             )}
           </>
         )}
 
         <div className="mt-10 bg-[#f7fcf9] border border-[#f97316]/40 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6" data-testid="poison-emergency-banner">
           <div>
-            <h3 className="text-xl font-bold uppercase font-display mb-2">Coś z listy? Nie czekaj na objawy.</h3>
-            <p className="text-xs font-mono text-[#444444] max-w-lg leading-relaxed">
-              W zatruciach liczy się każda godzina. Zadzwoń, powiedz co i ile zjadł pupil — podpowiemy, co robić po
-              drodze. Nie wywołuj wymiotów na własną rękę.
-            </p>
+            <h3 className="text-xl font-bold uppercase font-display mb-2">{t("poison.emergencyTitle")}</h3>
+            <p className="text-xs font-mono text-[#444444] max-w-lg leading-relaxed">{t("poison.emergencyText")}</p>
           </div>
           <a
             href="tel:+48326457655"
@@ -161,7 +165,7 @@ export const PoisonChecker = () => {
             data-testid="poison-emergency-call"
           >
             <Phone className="w-5 h-5" />
-            Zadzwoń: 32 645 76 55
+            {t("poison.emergencyCall")}
           </a>
         </div>
       </div>

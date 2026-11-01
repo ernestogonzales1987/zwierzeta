@@ -1,4 +1,5 @@
 import { Phone, Navigation } from "lucide-react";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 const MAPS_DIRECTIONS_URL =
   "https://www.google.com/maps/dir/?api=1&destination=" +
@@ -10,20 +11,21 @@ const MAPS_EMBED_URL =
   "&z=16&output=embed";
 
 export const Contact = () => {
+  const { t } = useLanguage();
+
   return (
     <section id="kontakt" className="bg-[#e9f7ee] text-[#111111] py-24 md:py-32" data-testid="contact-section">
       <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         <div className="lg:col-span-7">
-          <span className="text-xs font-mono uppercase tracking-widest text-[#f97316]">Kontakt bezpośredni</span>
+          <span className="text-xs font-mono uppercase tracking-widest text-[#f97316]">{t("contact.eyebrow")}</span>
           <h2
             className="text-4xl sm:text-5xl md:text-6xl font-display uppercase tracking-tight mt-2 mb-6 text-balance"
             style={{ fontSize: "clamp(32px,4vw,56px)" }}
           >
-            Umów Wizytę Dla Pupila
+            {t("contact.title")}
           </h2>
           <p className="text-sm font-mono text-[#666666] max-w-lg mb-8 leading-relaxed" data-testid="contact-differentiator">
-            Przyjmujemy pacjentów po wcześniejszym kontakcie telefonicznym, co pozwala uniknąć stresujących kolejek w
-            poczekalni.
+            {t("contact.differentiator")}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4">
@@ -33,16 +35,16 @@ export const Contact = () => {
               data-testid="contact-call-button"
             >
               <Phone className="w-5 h-5" />
-              <span>Zadzwoń: 32 645 76 55</span>
+              <span>{t("contact.call")}</span>
             </a>
           </div>
         </div>
 
         <div className="lg:col-span-5 bg-[#f7fcf9] border border-[#cfe5d6] p-8" data-testid="clinic-info-card">
-          <h3 className="text-sm font-mono uppercase tracking-widest text-[#f97316] mb-6">Informacje o przychodni</h3>
+          <h3 className="text-sm font-mono uppercase tracking-widest text-[#f97316] mb-6">{t("contact.infoTitle")}</h3>
           <div className="space-y-6 text-xs font-mono text-[#333333]">
             <div>
-              <span className="text-[#666666] block uppercase tracking-wider mb-1">Lokalizacja</span>
+              <span className="text-[#666666] block uppercase tracking-wider mb-1">{t("contact.locationLabel")}</span>
               <span className="text-sm font-bold text-[#111111]" data-testid="clinic-location">
                 ul. Mieszka I 9c
                 <br />
@@ -50,7 +52,7 @@ export const Contact = () => {
               </span>
               <div className="mt-4 border border-[#cfe5d6]" data-testid="clinic-map">
                 <iframe
-                  title="Mapa dojazdu — CZTERY ŁAPY, ul. Mieszka I 9c, Chrzanów"
+                  title={t("contact.mapTitle")}
                   src={MAPS_EMBED_URL}
                   className="w-full aspect-[4/3] block"
                   loading="lazy"
@@ -65,21 +67,21 @@ export const Contact = () => {
                 data-testid="clinic-directions-button"
               >
                 <Navigation className="w-4 h-4" />
-                Nawiguj do przychodni
+                {t("contact.navigate")}
               </a>
             </div>
             <div>
-              <span className="text-[#666666] block uppercase tracking-wider mb-1">Godziny przyjęć</span>
+              <span className="text-[#666666] block uppercase tracking-wider mb-1">{t("contact.hoursLabel")}</span>
               <span className="text-sm text-[#111111]" data-testid="clinic-hours">
-                Poniedziałek - Piątek: 9:00 - 19:00
+                {t("contact.hours1")}
                 <br />
-                Sobota: 9:00 - 14:00
+                {t("contact.hours2")}
               </span>
             </div>
             <div>
-              <span className="text-[#666666] block uppercase tracking-wider mb-1">Pacjenci</span>
+              <span className="text-[#666666] block uppercase tracking-wider mb-1">{t("contact.patientsLabel")}</span>
               <span className="text-sm text-[#111111]" data-testid="clinic-patients">
-                Psy, koty i małe ssaki domowe
+                {t("contact.patients")}
               </span>
             </div>
           </div>

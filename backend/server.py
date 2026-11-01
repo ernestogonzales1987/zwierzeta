@@ -184,6 +184,30 @@ async def create_consultation(
     await send_email(to=CLINIC_EMAIL, subject=f"Zgłoszenie ze strony: {pet_name} ({owner_name})", html=html)
     return {"status": "success"}
 
+@api_router.post("/medication-order")
+async def create_medication_order(
+    owner_name: str = Form(..., min_length=2, max_length=120),
+    pet_name: str = Form(..., min_length=1, max_length=80),
+    needs: str = Form(..., min_length=3, max_length=3000),
+):
+    await db.medication_orders.insert_one({
+        "id": str(uuid.uuid4()),
+        "owner_name": owner_name,
+        "pet_name": pet_name,
+        "needs": needs,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    })
+    html = (f'<table role="presentation" width="100%"><tr><td style="padding:24px;'
+            f'font-family:Arial,sans-serif">'
+            f'<h2 style="margin:0 0 12px">Zamówienie leków ze strony — {escape(pet_name)}</h2>'
+            f'<p><strong>Opiekun:</strong> {escape(owner_name)}<br>'
+            f'<strong>Zwierzak:</strong> {escape(pet_name)}</p>'
+            f'<p><strong>Potrzeby:</strong><br>{escape(needs)}</p>'
+            f'<p style="font-size:12px;color:#888">Wysłano z formularza zamówienia leków na stronie przychodni CZTERY ŁAPY.</p>'
+            f'</td></tr></table>')
+    await send_email(to=CLINIC_EMAIL, subject="przygotowanie/zamówienie leków", html=html)
+    return {"status": "success"}
+
 
 @api_router.get("/")
 async def root():

@@ -1,5 +1,6 @@
 import "@/App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { LanguageProvider } from "@/i18n/LanguageContext";
 import { Header } from "@/components/vet/Header";
 import { Hero } from "@/components/vet/Hero";
 import { Marquee } from "@/components/vet/Marquee";
@@ -7,11 +8,13 @@ import { Services } from "@/components/vet/Services";
 import { SymptomChecker } from "@/components/vet/SymptomChecker";
 import { PoisonChecker } from "@/components/vet/PoisonChecker";
 import { PhotoForm } from "@/components/vet/PhotoForm";
+import { MedicationForm } from "@/components/vet/MedicationForm";
 import { Pricing } from "@/components/vet/Pricing";
 import { Team } from "@/components/vet/Team";
 import { Reviews } from "@/components/vet/Reviews";
 import { Contact } from "@/components/vet/Contact";
 import { Footer } from "@/components/vet/Footer";
+import { AdvicePage } from "@/components/vet/AdvicePage";
 
 const Home = () => {
   return (
@@ -24,6 +27,7 @@ const Home = () => {
         <SymptomChecker />
         <PoisonChecker />
         <PhotoForm />
+        <MedicationForm />
         <Pricing />
         <Team />
         <Reviews />
@@ -37,11 +41,14 @@ const Home = () => {
 function App() {
   return (
     <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />} />
-        </Routes>
-      </BrowserRouter>
+      <LanguageProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/poradnik" element={<AdvicePage />} />
+          </Routes>
+        </BrowserRouter>
+      </LanguageProvider>
     </div>
   );
 }
