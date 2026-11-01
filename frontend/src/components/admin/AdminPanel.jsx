@@ -412,19 +412,30 @@ export const AdminPanel = ({ onLogout }) => {
                       <div><strong>Telefon:</strong> {order.phone}</div>
                       <div><strong>Zamówione produkty:</strong></div>
                       <div className="pl-4">
+                        <div className="flex justify-between items-center border-b border-[#b3d4bf] py-1 text-[10px] uppercase tracking-widest text-[#666666]">
+                          <span className="flex-1">Nazwa leku</span>
+                          <span className="w-24 text-center">Dawka</span>
+                          <span className="w-24 text-right">Ilość</span>
+                        </div>
                         {order.needs.split("\n").filter((line) => line.trim()).map((line, i) => {
-                          const match = line.match(/^(.+?)\s*(\d+(?:,\d+)?)\s*mg\s*—\s*(\d+)\s+blistr/);
+                          const match = line.match(/^(.+?)\s*(?:(\d+(?:,\d+)?)\s*mg)?\s*—\s*(\d+)\s+blistr/);
                           if (match) {
                             const [, name, dose, qty] = match;
                             return (
                               <div key={i} className="flex justify-between items-center border-b border-[#ddf0e4] py-1.5 last:border-0">
-                                <span className="font-bold text-[#111111]">{name.trim()}</span>
-                                <span className="text-[#666666]">{dose ? dose.trim() : "—"}</span>
-                                <span className="text-[#f97316] font-bold">{qty} bl.</span>
+                                <span className="flex-1 font-bold text-[#111111]">{name.trim()}</span>
+                                <span className="w-24 text-center text-[#666666]">{dose ? `${dose.trim()} mg` : "—"}</span>
+                                <span className="w-24 text-right text-[#f97316] font-bold">{qty} bl.</span>
                               </div>
                             );
                           }
-                          return <div key={i} className="py-1">{line}</div>;
+                          return (
+                            <div key={i} className="flex justify-between items-center border-b border-[#ddf0e4] py-1.5 last:border-0">
+                              <span className="flex-1 font-bold text-[#111111]">{line}</span>
+                              <span className="w-24 text-center text-[#666666]">—</span>
+                              <span className="w-24 text-right text-[#666666]">—</span>
+                            </div>
+                          );
                         })}
                       </div>
                     </div>

@@ -6,19 +6,19 @@ import { useLanguage } from "@/i18n/LanguageContext";
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const SUGGESTED_MEDS = [
+  { name: "Amylcativ Max blister", dose: "" },
+  { name: "Apelka", dose: "" },
   { name: "Cardisure", dose: "1,25" },
   { name: "Cardisure", dose: "2,5" },
   { name: "Cardisure", dose: "5" },
   { name: "Cardisure", dose: "10" },
+  { name: "Carobin Pet Forte tabletka", dose: "" },
+  { name: "Diadog", dose: "" },
+  { name: "Flora Balance blister", dose: "" },
   { name: "Forthyron", dose: "200" },
   { name: "Forthyron", dose: "400" },
   { name: "Forthyron", dose: "600" },
   { name: "Forthyron", dose: "800" },
-  { name: "Apelka", dose: "" },
-  { name: "Diadog", dose: "" },
-  { name: "Carobin Pet Forte tabletka", dose: "" },
-  { name: "Flora Balance blister", dose: "" },
-  { name: "Amylcativ Max blister", dose: "" },
 ];
 
 export const MedicationForm = () => {
@@ -142,7 +142,7 @@ export const MedicationForm = () => {
               <label className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-3">
                 Proponowane leki (kliknij, aby dodać)
               </label>
-              <div className="flex flex-wrap gap-2 mb-6">
+              <div className="flex flex-wrap gap-2 mb-4">
                 {SUGGESTED_MEDS.map((med) => {
                   const label = med.dose ? `${med.name} ${med.dose}mg` : med.name;
                   return (
@@ -165,6 +165,56 @@ export const MedicationForm = () => {
                     </button>
                   );
                 })}
+              </div>
+
+              <div className="mb-6">
+                <label htmlFor="custom-med" className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-1.5">
+                  Inny lek (wpisz nazwę)
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="custom-med"
+                    type="text"
+                    placeholder="np. Apoquel, Nexgard..."
+                    className={inputCls}
+                    data-testid="med-custom-name"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        const val = e.target.value.trim();
+                        if (val) {
+                          const firstEmpty = meds.findIndex((m) => !m.name.trim());
+                          if (firstEmpty !== -1) {
+                            updateMed(firstEmpty, "name", val);
+                          } else {
+                            setMeds([...meds, { name: val, dose: "", quantity: "" }]);
+                          }
+                          e.target.value = "";
+                        }
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const input = document.getElementById("custom-med");
+                      const val = input.value.trim();
+                      if (val) {
+                        const firstEmpty = meds.findIndex((m) => !m.name.trim());
+                        if (firstEmpty !== -1) {
+                          updateMed(firstEmpty, "name", val);
+                        } else {
+                          setMeds([...meds, { name: val, dose: "", quantity: "" }]);
+                        }
+                        input.value = "";
+                      }
+                    }}
+                    className="px-4 py-2.5 border border-[#b3d4bf] font-mono text-xs uppercase tracking-wider hover:border-[#f97316] hover:text-[#f97316] transition-colors"
+                    data-testid="med-custom-add"
+                  >
+                    Dodaj
+                  </button>
+                </div>
               </div>
 
               <label className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-3">
