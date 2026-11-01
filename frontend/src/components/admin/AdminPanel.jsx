@@ -367,88 +367,103 @@ export const AdminPanel = ({ onLogout }) => {
         )}
 
         {activeTab === "orders" && (
-          <div className="space-y-4">
+          <div>
             {orders.length === 0 ? (
               <div className="bg-[#f7fcf9] border border-dashed border-[#b3d4bf] p-10 text-center text-sm font-mono text-[#666666]" data-testid="admin-orders-empty">
                 Brak zamówień
               </div>
             ) : (
-              orders.map((order) => (
-                <div
-                  key={order.id}
-                  className={`bg-[#f7fcf9] border p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 ${
-                    order.status === "done" ? "border-[#b3d4bf] opacity-60" : "border-[#cfe5d6]"
-                  }`}
-                  data-testid={`admin-order-${order.id}`}
-                >
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <button
-                        onClick={() => toggleOrderStatus(order)}
-                        className={`w-6 h-6 border-2 flex items-center justify-center transition-colors ${
-                          order.status === "done"
-                            ? "bg-[#f97316] border-[#f97316]"
-                            : "border-[#b3d4bf] hover:border-[#f97316]"
-                        }`}
-                        data-testid={`admin-order-toggle-${order.id}`}
-                        aria-label={order.status === "done" ? "Oznacz jako nowe" : "Oznacz jako skompletowane"}
-                      >
-                        {order.status === "done" && <Check className="w-4 h-4 text-[#ffffff]" />}
-                      </button>
-                      <div>
-                        <div className="text-sm font-bold font-display uppercase">{order.pet_name}</div>
-                        <div className="text-[10px] font-mono text-[#666666]">
-                          {new Date(order.created_at).toLocaleString("pl-PL")}
-                        </div>
-                        {order.status === "done" && order.completed_at && (
-                          <div className="text-[10px] font-mono text-[#f97316] font-bold mt-0.5">
-                            Skompletowane: {new Date(order.completed_at).toLocaleString("pl-PL")}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <div className="text-xs font-mono text-[#444444] space-y-1">
-                      <div><strong>Opiekun:</strong> {order.owner_name}</div>
-                      <div><strong>Telefon:</strong> {order.phone}</div>
-                      <div><strong>Zamówione produkty:</strong></div>
-                      <div className="pl-4">
-                        <div className="flex justify-between items-center border-b border-[#b3d4bf] py-1 text-[10px] uppercase tracking-widest text-[#666666]">
-                          <span className="flex-1">Nazwa leku</span>
-                          <span className="w-24 text-center">Dawka</span>
-                          <span className="w-24 text-right">Ilość</span>
-                        </div>
-                        {order.needs.split("\n").filter((line) => line.trim()).map((line, i) => {
+              <div className="bg-[#f7fcf9] border border-[#cfe5d6] overflow-x-auto" data-testid="admin-orders-table">
+                <table className="w-full text-xs font-mono">
+                  <thead>
+                    <tr className="border-b border-[#cfe5d6] text-[10px] uppercase tracking-widest text-[#666666] text-left">
+                      <th className="p-4 w-10"></th>
+                      <th className="p-4">Data</th>
+                      <th className="p-4">Zwierzak</th>
+                      <th className="p-4">Opiekun</th>
+                      <th className="p-4">Telefon</th>
+                      <th className="p-4">Nazwa leku</th>
+                      <th className="p-4">Dawka</th>
+                      <th className="p-4">Ilość</th>
+                      <th className="p-4 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {orders.map((order) => {
+                      const meds = order.needs
+                        .split("\n")
+                        .filter((line) => line.trim())
+                        .map((line) => {
                           const match = line.match(/^(.+?)\s*(?:(\d+(?:,\d+)?)\s*mg)?\s*—\s*(\d+)\s+blistr/);
                           if (match) {
                             const [, name, dose, qty] = match;
-                            return (
-                              <div key={i} className="flex justify-between items-center border-b border-[#ddf0e4] py-1.5 last:border-0">
-                                <span className="flex-1 font-bold text-[#111111]">{name.trim()}</span>
-                                <span className="w-24 text-center text-[#666666]">{dose ? `${dose.trim()} mg` : "—"}</span>
-                                <span className="w-24 text-right text-[#f97316] font-bold">{qty} bl.</span>
-                              </div>
-                            );
+                            return { name: name.trim(), dose: dose ? `${dose.trim()} mg` : "—", qty: `${qty} bl.` };
                           }
-                          return (
-                            <div key={i} className="flex justify-between items-center border-b border-[#ddf0e4] py-1.5 last:border-0">
-                              <span className="flex-1 font-bold text-[#111111]">{line}</span>
-                              <span className="w-24 text-center text-[#666666]">—</span>
-                              <span className="w-24 text-right text-[#666666]">—</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                  <div className={`text-[10px] font-mono uppercase tracking-widest px-3 py-1.5 border ${
-                    order.status === "done"
-                      ? "border-[#b3d4bf] text-[#666666]"
-                      : "border-[#f97316] text-[#f97316] font-bold"
-                  }`}>
-                    {order.status === "done" ? "Skompletowane" : "Nowe"}
-                  </div>
-                </div>
-              ))
+                          return { name: line.trim(), dose: "—", qty: "—" };
+                        });
+                      return (
+                        <tr
+                          key={order.id}
+                          className={`border-b border-[#ddf0e4] last:border-0 align-top ${
+                            order.status === "done" ? "opacity-60" : ""
+                          }`}
+                          data-testid={`admin-order-${order.id}`}
+                        >
+                          <td className="p-4">
+                            <button
+                              onClick={() => toggleOrderStatus(order)}
+                              className={`w-6 h-6 border-2 flex items-center justify-center transition-colors ${
+                                order.status === "done"
+                                  ? "bg-[#f97316] border-[#f97316]"
+                                  : "border-[#b3d4bf] hover:border-[#f97316]"
+                              }`}
+                              data-testid={`admin-order-toggle-${order.id}`}
+                              aria-label={order.status === "done" ? "Oznacz jako nowe" : "Oznacz jako skompletowane"}
+                            >
+                              {order.status === "done" && <Check className="w-4 h-4 text-[#ffffff]" />}
+                            </button>
+                          </td>
+                          <td className="p-4 whitespace-nowrap text-[#666666]">
+                            {new Date(order.created_at).toLocaleString("pl-PL")}
+                            {order.status === "done" && order.completed_at && (
+                              <div className="text-[#f97316] font-bold mt-0.5">
+                                Skompl.: {new Date(order.completed_at).toLocaleString("pl-PL")}
+                              </div>
+                            )}
+                          </td>
+                          <td className="p-4 font-bold uppercase font-display text-sm">{order.pet_name}</td>
+                          <td className="p-4">{order.owner_name}</td>
+                          <td className="p-4 whitespace-nowrap">{order.phone || "—"}</td>
+                          <td className="p-4 font-bold text-[#111111]" data-testid={`admin-order-meds-${order.id}`}>
+                            {meds.map((m, i) => (
+                              <div key={i} className="py-0.5">{m.name}</div>
+                            ))}
+                          </td>
+                          <td className="p-4 text-[#666666]">
+                            {meds.map((m, i) => (
+                              <div key={i} className="py-0.5">{m.dose}</div>
+                            ))}
+                          </td>
+                          <td className="p-4 text-[#f97316] font-bold">
+                            {meds.map((m, i) => (
+                              <div key={i} className="py-0.5">{m.qty}</div>
+                            ))}
+                          </td>
+                          <td className="p-4 text-right">
+                            <span className={`inline-block text-[10px] uppercase tracking-widest px-3 py-1.5 border ${
+                              order.status === "done"
+                                ? "border-[#b3d4bf] text-[#666666]"
+                                : "border-[#f97316] text-[#f97316] font-bold"
+                            }`}>
+                              {order.status === "done" ? "Skompletowane" : "Nowe"}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             )}
           </div>
         )}
