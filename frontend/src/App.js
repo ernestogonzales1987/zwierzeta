@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import axios from "axios";
 import { LanguageProvider } from "@/i18n/LanguageContext";
+import { getVisitorGeo } from "@/utils/geo";
 import { Header } from "@/components/vet/Header";
 import { Hero } from "@/components/vet/Hero";
 import { Marquee } from "@/components/vet/Marquee";
@@ -44,9 +45,12 @@ const TrackBeacon = () => {
   const location = useLocation();
   useEffect(() => {
     if (location.pathname.startsWith("/admin")) return;
-    axios
-      .post(`${process.env.REACT_APP_BACKEND_URL}/api/track`, { path: location.pathname })
-      .catch(() => {});
+    (async () => {
+      const geo = await getVisitorGeo();
+      axios
+        .post(`${process.env.REACT_APP_BACKEND_URL}/api/track`, { path: location.pathname, ...geo })
+        .catch(() => {});
+    })();
   }, [location.pathname]);
   return null;
 };

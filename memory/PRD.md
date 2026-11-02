@@ -30,6 +30,7 @@
 - Opinie: sekcja pokazuje 3 ZBLIŻONE do prawdziwych opinie Google (źródło: agregatory, ocena 4,8/5, 400+ opinii) + link do Google Maps; do podmiany na dosłowne cytaty z profilu Google
 
 ## Zaimplementowane (kont.)
+- 2026-11-02: FIX4 (produkcja): geolokalizacja przeniesiona do przeglądarki (ipwho.is po stronie klienta; XFF na prod zawiera tylko IP infrastruktury Cloudflare/GCP — serwerowy lookup niemożliwy); track i zamówienia przyjmują city/country z frontendu; zweryfikowane na prod (Chrzanów)
 - 2026-11-01: FIX3 (produkcja): seed treści przy starcie backendu (puste zakładki admina na prod — prod ma osobną bazę zwierzeta-base); kompresja zdjęć z telefonu w przeglądarce (canvas 1600px JPEG, usuwa problem HEIC i dużych plików); etykiety kolumn w formularzu leków; geolokalizacja cf-ipcity+ipwho.is; Miasto z IP w e-mailu zamówienia
 - 2026-11-01: Statystyki odwiedzin (tabela: czas/strona/miasto/kraj/przeglądarka/system, wykres dzienny 14 dni, wykres OS AppleOS/Android/Windows/Linux, tabela miast; beacon /api/track, geolokalizacja ipwho.is, wykres kołowy wg miast z legendą i %); usuwanie zleceń (pojedyncze + „Usuń skompletowane/sprawdzone", zdjęcia usuwane ze storage); e-maile zwykłym tekstem; ikony poziomu zagrożenia (czerwony/żółty/zielony) w bazie zatruć; fallback storage na dysk dla własnego serwera (LOCAL_UPLOAD_DIR)
 - 2026-11-01: FIX2: formularz zdjęć — limit 15MB (było 8MB), dowolny typ image/*, konkretne komunikaty błędów zamiast ogólnego; czekam na odpowiedź deployera o sekretach produkcji (EMERGENT_EMAIL_KEY itd. mogą nie istnieć w prod)

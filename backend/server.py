@@ -343,8 +343,13 @@ async def create_medication_order(
     phone: str = Form(..., min_length=9, max_length=20),
     pet_name: str = Form(..., min_length=1, max_length=80),
     needs: str = Form("", max_length=3000),
+    city: str = Form("", max_length=80),
+    country: str = Form("", max_length=80),
 ):
-    city, country = await _geo_from_request(request)
+    if not city and not country:
+        city, country = await _geo_from_request(request)
+        city = city or ""
+        country = country or ""
     await db.medication_orders.insert_one({
         "id": str(uuid.uuid4()),
         "owner_name": owner_name,
@@ -563,14 +568,21 @@ async def delete_poison(poison_id: str, admin: dict = Depends(get_current_admin)
 # --- Public content endpoints (site reads live data) ---
 # --- Visit tracking (public, fire-and-forget) ---
 def _client_ip(request: Request) -> str | None:
-    raw = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or (request.client.host if request.client else "")
-    try:
-        ip = ipaddress.ip_address(raw)
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
-            return None
-        return str(ip)
-    except ValueError:
-        return None
+    candidates = []
+    cf = request.headers.get("cf-connecting-ip", "").strip()
+    if cf:
+        candidates.append(cf)
+    candidates.extend(p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip())
+    if request.client and request.client.host:
+        candidates.append(request.client.host)
+    for raw in candidates:
+        try:
+            ip = ipaddress.ip_address(raw)
+            if not (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved):
+                return str(ip)
+        except ValueError:
+            continue
+    return None
 
 async def _geo_from_request(request: Request) -> tuple[str | None, str | None]:
     """Miasto/kraj: 1) nagłówki Cloudflare (produkcja), 2) ipwho.is, 3) None."""
@@ -600,8 +612,13 @@ async def track_visit(request: Request):
         body = await request.json()
         path = str(body.get("path", "/"))[:120]
     except Exception:
+        body = {}
         path = "/"
-    city, country = await _geo_from_request(request)
+    # Miasto/kraj z przeglądarki odwiedzającego (pełne IP); fallback: geolokalizacja serwerowa
+    city = (body.get("city") or "")[:80] or None
+    country = (body.get("country") or "")[:80] or None
+    if not city and not country:
+        city, country = await _geo_from_request(request)
     await db.visits.insert_one({
         "id": str(uuid.uuid4()),
         "path": path,

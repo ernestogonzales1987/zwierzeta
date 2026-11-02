@@ -2,6 +2,7 @@ import { useState } from "react";
 import axios from "axios";
 import { Pill, Send, CheckCircle, Plus, X } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
+import { getVisitorGeo } from "@/utils/geo";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -68,6 +69,9 @@ export const MedicationForm = () => {
       fd.append("phone", phone);
       fd.append("pet_name", petName);
       fd.append("needs", medsText);
+      const geo = await getVisitorGeo();
+      fd.append("city", geo.city);
+      fd.append("country", geo.country);
       await axios.post(`${API}/medication-order`, fd);
       setStatus("success");
     } catch (err) {
