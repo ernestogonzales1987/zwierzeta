@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import axios from "axios";
-import { Camera, Send, CheckCircle } from "lucide-react";
+import { Camera, Send, CheckCircle, HelpCircle } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
@@ -99,6 +99,18 @@ export const PhotoForm = () => {
   const inputCls =
     "w-full bg-[#f7fcf9] border border-[#b3d4bf] text-[#111111] font-mono text-sm px-4 py-3.5 placeholder:text-[#666666] focus:outline-none focus:border-[#f97316] transition-colors rounded-none";
 
+  const FieldHint = ({ text }) => (
+    <span className="relative inline-flex align-middle group ml-1.5">
+      <HelpCircle className="w-3.5 h-3.5 text-[#666666] cursor-help" aria-hidden="true" />
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-56 bg-[#111111] text-[#ffffff] text-[11px] font-mono normal-case tracking-normal leading-relaxed px-3 py-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity z-20"
+      >
+        {text}
+      </span>
+    </span>
+  );
+
   return (
     <section id="formularz" className="bg-[#f7fcf9] text-[#111111] py-12 md:py-16 border-b border-[#cfe5d6]" data-testid="photo-form-section">
       <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12">
@@ -126,6 +138,7 @@ export const PhotoForm = () => {
                 <div>
                   <label htmlFor="owner-name" className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-1.5">
                     {t("photoForm.ownerLabel")}
+                    <FieldHint text={t("photoForm.ownerHint")} />
                   </label>
                   <input
                     id="owner-name"
@@ -141,6 +154,7 @@ export const PhotoForm = () => {
                 <div>
                   <label htmlFor="pet-name" className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-1.5">
                     {t("photoForm.petLabel")}
+                    <FieldHint text={t("photoForm.petHint")} />
                   </label>
                   <input
                     id="pet-name"
@@ -157,6 +171,7 @@ export const PhotoForm = () => {
               <div>
                 <label htmlFor="notes" className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-1.5">
                   {t("photoForm.notesLabel")}
+                  <FieldHint text={t("photoForm.notesHint")} />
                 </label>
                 <textarea
                   id="notes"
@@ -171,6 +186,7 @@ export const PhotoForm = () => {
               <div>
                 <label htmlFor="photo" className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-1.5">
                   {t("photoForm.photoLabel")}
+                  <FieldHint text={t("photoForm.photoHint")} />
                 </label>
                 <input
                   id="photo"

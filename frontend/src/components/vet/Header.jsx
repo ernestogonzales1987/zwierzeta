@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Phone, Menu, X } from "lucide-react";
+import { useLocation } from "react-router-dom";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const NAV_KEYS = [
@@ -16,6 +17,8 @@ const NAV_KEYS = [
 export const Header = () => {
   const [open, setOpen] = useState(false);
   const { lang, setLang, t } = useLanguage();
+  const { pathname } = useLocation();
+  const anchor = (href) => (pathname !== "/" && href.startsWith("#") ? `/${href}` : href);
 
   const langBtn = (l) =>
     `px-2 py-1 text-[11px] font-mono uppercase tracking-wider transition-colors rounded-none ${
@@ -35,7 +38,7 @@ export const Header = () => {
           </a>
           <div className="hidden lg:flex items-center gap-5 ml-6 text-xs font-mono uppercase tracking-widest text-[#666666]">
             {NAV_KEYS.map((n) => (
-              <a key={n.href} href={n.href} className="hover:text-[#f97316] transition-colors" data-testid={`nav-${n.href.slice(1)}`}>
+              <a key={n.href} href={anchor(n.href)} className="hover:text-[#f97316] transition-colors" data-testid={`nav-${n.href.slice(1)}`}>
                 {t(`nav.${n.key}`)}
               </a>
             ))}
@@ -71,7 +74,7 @@ export const Header = () => {
         <div className="lg:hidden border-t border-[#cfe5d6] bg-[#f7fcf9]" data-testid="mobile-menu">
           <div className="px-6 py-4 flex flex-col gap-4 text-xs font-mono uppercase tracking-widest text-[#666666]">
             {NAV_KEYS.map((n) => (
-              <a key={n.href} href={n.href} onClick={() => setOpen(false)} className="hover:text-[#f97316] transition-colors">
+              <a key={n.href} href={anchor(n.href)} onClick={() => setOpen(false)} className="hover:text-[#f97316] transition-colors">
                 {t(`nav.${n.key}`)}
               </a>
             ))}

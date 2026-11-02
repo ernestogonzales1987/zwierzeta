@@ -346,6 +346,16 @@ async def create_medication_order(
     city: str = Form("", max_length=80),
     country: str = Form("", max_length=80),
 ):
+    # Wymagany polski numer komórkowy (9 cyfr, opcjonalnie +48) — powiadomienia SMS
+    digits = re.sub(r"[\s\-]", "", phone)
+    if digits.startswith("+48"):
+        digits = digits[3:]
+    if not re.fullmatch(r"[4-8]\d{8}", digits):
+        raise HTTPException(
+            status_code=400,
+            detail="Podaj poprawny numer komórkowy — 9 cyfr, np. 600 123 456.",
+        )
+    phone = f"+48{digits}"
     if not city and not country:
         city, country = await _geo_from_request(request)
         city = city or ""

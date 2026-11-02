@@ -41,7 +41,12 @@
 - 2026-11-01: Przełącznik języka PL/EN (cała strona + podstrona poradnika); podstrona /poradnik z linkami do artykułów (lista w /app/frontend/src/articlesData.js); formularz zamówienia leków (#leki) → e-mail na przychodnia@4lapy.vet, temat "przygotowanie/zamówienie leków" (POST /api/medication-order)
 - 2026-11-01: Gdzie boli? (#gdzie-boli) — wybór pies/kot + punkt ciała → usługa, cena, przycisk umówienia; Formularz ze zdjęciem (#formularz) — imię opiekuna, imię zwierzaka, uwagi, foto z telefonu → e-mail na przychodnia@4lapy.vet (Emergent Resend, POST /api/consultation)
 
+## Zaimplementowane (kont.)
+- 2026-11-04: Strona /leki ma pełne menu główne (Header+Footer jak strona główna, linki do sekcji z /leki prowadzą na /#sekcja); dymki podpowiedzi (ikona „?") przy polach wymaganych w formularzu leków i formularzu zdjęć (PL/EN); wymagany numer komórkowy przy zamówieniu leków — walidacja frontend+backend (9 cyfr, opcj. +48), telefon zapisywany znormalizowany jako +48XXXXXXXXX; przygotowanie pod integrację SMS API (powiadomienie „Leki są gotowe do odbioru") — user ma API z pakietem SMS, operator nieznany
+- 2026-11-04: Użytkownik zapytał o migrację do WordPressa; po discovery wybrał „wszystko w WordPressie", ale NASTĘPNIE wrócił do obecnej strony z nowymi funkcjami. Zaczęty szkielet motywu WP leży w /app/wp-theme/cztery-lapy/ (style.css, functions.php, index.php, inc/translations.php, inc/cpt.php, inc/forms.php) — NIEUKOŃCZONY, do wznowienia jeśli user wróci do tematu
+
 ## Backlog
-- P0: prawdziwe zdjęcia lekarzy (podmiana stockowych)
+- P0: Integracja SMS API (powiadomienie „Leki są gotowe do odbioru. Pozdrawiamy, CZTERY ŁAPY") — potrzebny operator (SMSAPI, Twilio, inny?) i klucz API
 - P1: dosłowne cytaty opinii Google (wymaga ręcznego skopiowania z profilu)
-- P2: dopracowanie treści opinii
+- P2: Formularz umówienia wizyty (user wspominał wcześniej)
+- P2: Migracja do WordPressa (szkielet w /app/wp-theme — do dokończenia jeśli user wróci do tematu)
