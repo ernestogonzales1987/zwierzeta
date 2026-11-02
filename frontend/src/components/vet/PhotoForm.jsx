@@ -5,6 +5,41 @@ import { useLanguage } from "@/i18n/LanguageContext";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
+// Zmniejsza zdjęcie z telefonu przed wysyłką (max 1600px, JPEG) — duże pliki z aparatu
+// nie przechodzą przez limity serwera, a HEIC z iPhone zamienia się na JPG.
+const resizeImage = (file) =>
+  new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const max = 1600;
+      if (img.width <= max && img.height <= max && file.size < 2 * 1024 * 1024 && file.type === "image/jpeg") {
+        return resolve(file);
+      }
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) return resolve(file);
+          resolve(new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }));
+        },
+        "image/jpeg",
+        0.85
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file);
+    };
+    img.src = url;
+  });
+
 export const PhotoForm = () => {
   const { t } = useLanguage();
   const [ownerName, setOwnerName] = useState("");
@@ -15,17 +50,10 @@ export const PhotoForm = () => {
   const [errorMsg, setErrorMsg] = useState("");
   const fileRef = useRef(null);
 
-  const handlePhotoChange = (e) => {
+  const handlePhotoChange = async (e) => {
     const file = e.target.files?.[0] || null;
     setErrorMsg("");
     if (file) {
-      if (file.size > 15 * 1024 * 1024) {
-        setStatus("error");
-        setErrorMsg("Zdjęcie jest za duże (maks. 15 MB). Zmniejsz je albo zrób screena.");
-        e.target.value = "";
-        setPhoto(null);
-        return;
-      }
       if (!file.type.startsWith("image/")) {
         setStatus("error");
         setErrorMsg("Dozwolone są tylko zdjęcia (JPG, PNG, WEBP, HEIC).");
@@ -33,9 +61,20 @@ export const PhotoForm = () => {
         setPhoto(null);
         return;
       }
+      setStatus("sending");
+      const resized = await resizeImage(file);
       setStatus("idle");
+      if (resized.size > 15 * 1024 * 1024) {
+        setStatus("error");
+        setErrorMsg("Zdjęcie jest za duże (maks. 15 MB). Zmniejsz je albo zrób screena.");
+        e.target.value = "";
+        setPhoto(null);
+        return;
+      }
+      setPhoto(resized);
+      return;
     }
-    setPhoto(file);
+    setPhoto(null);
   };
 
   const handleSubmit = async (e) => {
@@ -138,7 +177,6 @@ export const PhotoForm = () => {
                   ref={fileRef}
                   type="file"
                   accept="image/*"
-                  capture="environment"
                   onChange={handlePhotoChange}
                   className="hidden"
                   data-testid="photo-form-file"

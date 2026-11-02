@@ -69,6 +69,19 @@ async def seed_admin():
             "created_at": datetime.now(timezone.utc)
         })
 
+async def seed_content():
+    """Idempotentny seed treści (zespół, cennik, baza zatruć) — działa na każdej bazie, także produkcyjnej."""
+    from content_seed import TEAM, PRICING, POISONS
+    if await db.team.count_documents({}) == 0:
+        await db.team.insert_many(TEAM)
+        logger.info("Seeded team")
+    if await db.pricing.count_documents({}) == 0:
+        await db.pricing.insert_many(PRICING)
+        logger.info("Seeded pricing")
+    if await db.poisons.count_documents({}) == 0:
+        await db.poisons.insert_many(POISONS)
+        logger.info("Seeded poisons")
+
 
 # Create the main app without a prefix
 app = FastAPI()
@@ -325,17 +338,21 @@ async def create_consultation(
 
 @api_router.post("/medication-order")
 async def create_medication_order(
+    request: Request,
     owner_name: str = Form(..., min_length=2, max_length=120),
     phone: str = Form(..., min_length=9, max_length=20),
     pet_name: str = Form(..., min_length=1, max_length=80),
     needs: str = Form("", max_length=3000),
 ):
+    city, country = await _geo_from_request(request)
     await db.medication_orders.insert_one({
         "id": str(uuid.uuid4()),
         "owner_name": owner_name,
         "phone": phone,
         "pet_name": pet_name,
         "needs": needs,
+        "city": city,
+        "country": country,
         "created_at": datetime.now(timezone.utc).isoformat(),
     })
     text_body = (
@@ -344,6 +361,7 @@ async def create_medication_order(
         f"Opiekun: {owner_name}\n"
         f"Telefon: {phone}\n"
         f"Zwierzak: {pet_name}\n"
+        f"Miasto (z IP): {city or 'nieznane'}{f' ({country})' if country else ''}\n"
         f"\n"
         f"Zamówione produkty:\n"
         f"{needs.strip() or '(brak)'}\n"
@@ -554,6 +572,17 @@ def _client_ip(request: Request) -> str | None:
     except ValueError:
         return None
 
+async def _geo_from_request(request: Request) -> tuple[str | None, str | None]:
+    """Miasto/kraj: 1) nagłówki Cloudflare (produkcja), 2) ipwho.is, 3) None."""
+    cf_city = request.headers.get("cf-ipcity")
+    cf_country = request.headers.get("cf-ipcountry")
+    if cf_city or cf_country:
+        return cf_city, cf_country
+    ip = _client_ip(request)
+    if ip:
+        return await _locate(ip)
+    return None, None
+
 async def _locate(ip: str) -> tuple[str | None, str | None]:
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(1.5, connect=0.5)) as client:
@@ -572,10 +601,7 @@ async def track_visit(request: Request):
         path = str(body.get("path", "/"))[:120]
     except Exception:
         path = "/"
-    ip = _client_ip(request)
-    city = country = None
-    if ip:
-        city, country = await _locate(ip)
+    city, country = await _geo_from_request(request)
     await db.visits.insert_one({
         "id": str(uuid.uuid4()),
         "path": path,
@@ -663,6 +689,7 @@ async def shutdown_db_client():
 async def startup_db_client():
     await db.users.create_index("email", unique=True)
     await seed_admin()
+    await seed_content()
     try:
         init_storage()
         logger.info("Object storage initialized")

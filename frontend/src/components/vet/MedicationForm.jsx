@@ -78,6 +78,8 @@ export const MedicationForm = () => {
 
   const inputCls =
     "w-full bg-[#f7fcf9] border border-[#b3d4bf] text-[#111111] font-mono text-sm px-4 py-3.5 placeholder:text-[#666666] focus:outline-none focus:border-[#f97316] transition-colors rounded-none";
+  const rowCls =
+    "bg-[#f7fcf9] border border-[#b3d4bf] text-[#111111] font-mono text-sm px-4 py-3.5 placeholder:text-[#666666] focus:outline-none focus:border-[#f97316] transition-colors rounded-none";
 
   return (
     <div className="min-h-screen bg-[#e9f7ee] text-[#111111] py-12 md:py-16" data-testid="med-form-page">
@@ -232,6 +234,12 @@ export const MedicationForm = () => {
                 Twoje zamówienie
               </label>
               <div className="space-y-3">
+                <div className="flex gap-3 text-[10px] font-mono uppercase tracking-widest text-[#666666]" data-testid="med-columns-header">
+                  <span className="flex-1">Nazwa leku</span>
+                  <span className="w-24">Dawka mg</span>
+                  <span className="w-1/5 text-right">Ilość blistrów</span>
+                  {meds.length > 1 && <span className="w-10 flex-shrink-0"></span>}
+                </div>
                 {meds.map((med, index) => (
                   <div key={index} className="flex gap-3 items-start">
                     <input
@@ -239,7 +247,7 @@ export const MedicationForm = () => {
                       value={med.name}
                       onChange={(e) => updateMed(index, "name", e.target.value)}
                       placeholder="Nazwa leku"
-                      className={`${inputCls} flex-1`}
+                      className={`${rowCls} flex-1 min-w-0`}
                       data-testid={`med-name-${index}`}
                     />
                     <input
@@ -247,7 +255,7 @@ export const MedicationForm = () => {
                       value={med.dose}
                       onChange={(e) => updateMed(index, "dose", e.target.value)}
                       placeholder="Dawka mg"
-                      className={`${inputCls} w-32`}
+                      className={`${rowCls} w-24 flex-shrink-0`}
                       data-testid={`med-dose-${index}`}
                     />
                     <input
@@ -255,7 +263,7 @@ export const MedicationForm = () => {
                       value={med.quantity}
                       onChange={(e) => updateMed(index, "quantity", e.target.value)}
                       placeholder="Ilość blistrów"
-                      className={`${inputCls} w-1/5 text-right`}
+                      className={`${rowCls} w-1/5 text-right flex-shrink-0`}
                       data-testid={`med-quantity-${index}`}
                     />
                     {meds.length > 1 && (
