@@ -36,12 +36,26 @@ const FieldHint = ({ text }) => (
   </span>
 );
 
+// Czerwony dymek walidacyjny pojawiający się NAD polem
+const FieldError = ({ text, testId }) =>
+  text ? (
+    <div className="relative mb-2" data-testid={testId}>
+      <div className="bg-[#dc2626] text-[#ffffff] text-[11px] font-mono leading-relaxed px-3 py-2">
+        {text}
+      </div>
+      <div
+        className="absolute left-6 top-full w-0 h-0 border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent border-t-[#dc2626]"
+        aria-hidden="true"
+      />
+    </div>
+  ) : null;
+
 export const MedicationForm = () => {
   const { t } = useLanguage();
   const [ownerName, setOwnerName] = useState("");
   const [phone, setPhone] = useState("");
-  const [phoneError, setPhoneError] = useState("");
   const [petName, setPetName] = useState("");
+  const [errors, setErrors] = useState({ owner: "", phone: "", pet: "" });
   const [meds, setMeds] = useState([{ name: "", dose: "", quantity: "" }]);
   const [status, setStatus] = useState("idle");
 
@@ -61,7 +75,7 @@ export const MedicationForm = () => {
     setMeds(updated);
   };
 
-  // Akceptujemy polski numer komórkowy: 9 cyfr, opcjonalnie +48 i spacje/myślniki
+  // Telefon ma mieć dokładnie 9 cyfr (opcjonalnie przed nim +48)
   const validateMobile = (value) => {
     const digits = value.replace(/[\s-]/g, "").replace(/^\+48/, "");
     return /^[4-8]\d{8}$/.test(digits);
@@ -69,9 +83,13 @@ export const MedicationForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setPhoneError("");
-    if (!validateMobile(phone)) {
-      setPhoneError(t("medForm.phoneError"));
+    const newErrors = {
+      owner: ownerName.trim().length >= 2 ? "" : t("medForm.ownerError"),
+      phone: validateMobile(phone) ? "" : t("medForm.phoneError"),
+      pet: petName.trim() ? "" : t("medForm.petError"),
+    };
+    setErrors(newErrors);
+    if (newErrors.owner || newErrors.phone || newErrors.pet) {
       return;
     }
     // Wciągnij ewentualny lek wpisany w polu "Inny lek", ale jeszcze nie dodany
@@ -134,9 +152,10 @@ export const MedicationForm = () => {
               </p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="bg-[#f7fcf9] border border-[#cfe5d6] p-6 sm:p-8 space-y-6" data-testid="med-form">
+            <form onSubmit={handleSubmit} noValidate className="bg-[#f7fcf9] border border-[#cfe5d6] p-6 sm:p-8 space-y-6" data-testid="med-form">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
+                  <FieldError text={errors.owner} testId="med-form-owner-error" />
                   <label htmlFor="med-owner" className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-1.5">
                     {t("medForm.ownerLabel")}
                     <FieldHint text={t("medForm.ownerHint")} />
@@ -144,15 +163,19 @@ export const MedicationForm = () => {
                   <input
                     id="med-owner"
                     type="text"
-                    required
                     value={ownerName}
-                    onChange={(e) => setOwnerName(e.target.value)}
+                    onChange={(e) => {
+                      setOwnerName(e.target.value);
+                      if (errors.owner) setErrors((prev) => ({ ...prev, owner: "" }));
+                    }}
                     placeholder={t("medForm.ownerPlaceholder")}
-                    className={inputCls}
+                    className={`${inputCls} ${errors.owner ? "border-[#dc2626]" : ""}`}
                     data-testid="med-form-owner"
+                    aria-invalid={!!errors.owner}
                   />
                 </div>
                 <div>
+                  <FieldError text={errors.phone} testId="med-form-phone-error" />
                   <label htmlFor="med-phone" className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-1.5">
                     {t("medForm.phoneLabel")}
                     <FieldHint text={t("medForm.phoneHint")} />
@@ -160,27 +183,24 @@ export const MedicationForm = () => {
                   <input
                     id="med-phone"
                     type="tel"
-                    required
                     value={phone}
                     onChange={(e) => {
                       setPhone(e.target.value);
-                      if (phoneError) setPhoneError("");
+                      if (errors.phone) setErrors((prev) => ({ ...prev, phone: "" }));
                     }}
                     onBlur={() => {
-                      if (phone && !validateMobile(phone)) setPhoneError(t("medForm.phoneError"));
+                      if (phone && !validateMobile(phone)) {
+                        setErrors((prev) => ({ ...prev, phone: t("medForm.phoneError") }));
+                      }
                     }}
                     placeholder={t("medForm.phonePlaceholder")}
-                    className={`${inputCls} ${phoneError ? "border-[#dc2626]" : ""}`}
+                    className={`${inputCls} ${errors.phone ? "border-[#dc2626]" : ""}`}
                     data-testid="med-form-phone"
-                    aria-invalid={!!phoneError}
+                    aria-invalid={!!errors.phone}
                   />
-                  {phoneError && (
-                    <p className="text-[11px] font-mono text-[#dc2626] mt-1.5" data-testid="med-form-phone-error">
-                      {phoneError}
-                    </p>
-                  )}
                 </div>
                 <div>
+                  <FieldError text={errors.pet} testId="med-form-pet-error" />
                   <label htmlFor="med-pet" className="block text-[11px] font-mono uppercase tracking-widest text-[#666666] mb-1.5">
                     {t("medForm.petLabel")}
                     <FieldHint text={t("medForm.petHint")} />
@@ -188,12 +208,15 @@ export const MedicationForm = () => {
                   <input
                     id="med-pet"
                     type="text"
-                    required
                     value={petName}
-                    onChange={(e) => setPetName(e.target.value)}
+                    onChange={(e) => {
+                      setPetName(e.target.value);
+                      if (errors.pet) setErrors((prev) => ({ ...prev, pet: "" }));
+                    }}
                     placeholder={t("medForm.petPlaceholder")}
-                    className={inputCls}
+                    className={`${inputCls} ${errors.pet ? "border-[#dc2626]" : ""}`}
                     data-testid="med-form-pet"
+                    aria-invalid={!!errors.pet}
                   />
                 </div>
               </div>

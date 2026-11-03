@@ -42,11 +42,11 @@
 - 2026-11-01: Gdzie boli? (#gdzie-boli) — wybór pies/kot + punkt ciała → usługa, cena, przycisk umówienia; Formularz ze zdjęciem (#formularz) — imię opiekuna, imię zwierzaka, uwagi, foto z telefonu → e-mail na przychodnia@4lapy.vet (Emergent Resend, POST /api/consultation)
 
 ## Zaimplementowane (kont.)
-- 2026-11-04: Strona /leki ma pełne menu główne (Header+Footer jak strona główna, linki do sekcji z /leki prowadzą na /#sekcja); dymki podpowiedzi (ikona „?") przy polach wymaganych w formularzu leków i formularzu zdjęć (PL/EN); wymagany numer komórkowy przy zamówieniu leków — walidacja frontend+backend (9 cyfr, opcj. +48), telefon zapisywany znormalizowany jako +48XXXXXXXXX; przygotowanie pod integrację SMS API (powiadomienie „Leki są gotowe do odbioru") — user ma API z pakietem SMS, operator nieznany
+- 2026-11-04: Czerwone dymki walidacyjne NAD polami (nazwisko/telefon/imię zwierzaka) przy kliknięciu „Wyślij" bez wypełnienia lub przy błędzie (noValidate + własna walidacja, dymki znikają przy pisaniu); telefon dokładnie 9 cyfr ([4-8]\d{8}); SMS po odhaczeniu zamówienia w adminie — SMSPlanet (api2.smsplanet.pl/sms, Bearer SMSPLANET_TOKEN, SMSPLANET_SENDER="CZTERY LAPY"), treść „Zamówienie czeka na odbiór. Pozdrawiamy, CZTERY ŁAPY", wysyłka tylko raz (flaga sms_ready_sent w dokumencie zamówienia), alert w panelu admina po wysyłce/niepowodzeniu; ZWERYFIKOWANE: testowy SMS wyszedł z tokenem usera (HTTP 200, sms_sent:true)
+- 2026-11-04: Strona /leki ma pełne menu główne (Header+Footer jak strona główna, linki do sekcji z /leki prowadzą na /#sekcja); dymki podpowiedzi (ikona „?") przy polach wymaganych w formularzu leków i formularzu zdjęć (PL/EN); wymagany numer komórkowy przy zamówieniu leków — walidacja frontend+backend (9 cyfr, opcj. +48), telefon zapisywany znormalizowany jako +48XXXXXXXXX
 - 2026-11-04: Użytkownik zapytał o migrację do WordPressa; po discovery wybrał „wszystko w WordPressie", ale NASTĘPNIE wrócił do obecnej strony z nowymi funkcjami. Zaczęty szkielet motywu WP leży w /app/wp-theme/cztery-lapy/ (style.css, functions.php, index.php, inc/translations.php, inc/cpt.php, inc/forms.php) — NIEUKOŃCZONY, do wznowienia jeśli user wróci do tematu
 
 ## Backlog
-- P0: Integracja SMS API (powiadomienie „Leki są gotowe do odbioru. Pozdrawiamy, CZTERY ŁAPY") — potrzebny operator (SMSAPI, Twilio, inny?) i klucz API
 - P1: dosłowne cytaty opinii Google (wymaga ręcznego skopiowania z profilu)
 - P2: Formularz umówienia wizyty (user wspominał wcześniej)
 - P2: Migracja do WordPressa (szkielet w /app/wp-theme — do dokończenia jeśli user wróci do tematu)

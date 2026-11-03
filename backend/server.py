@@ -437,13 +437,59 @@ async def get_medication_orders(admin: dict = Depends(get_current_admin)):
     orders = await db.medication_orders.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
     return {"orders": orders}
 
+SMS_READY_TEXT = "Zamówienie czeka na odbiór. Pozdrawiamy, CZTERY ŁAPY"
+
+async def send_ready_sms(phone: str) -> bool:
+    """Wysyła SMS „Zamówienie czeka na odbiór..." przez SMSPlanet (api2.smsplanet.pl).
+    Wymaga w .env: SMSPLANET_TOKEN (Bearer). Opcjonalnie SMSPLANET_SENDER (domyślnie TEST).
+    Numer przyjmujemy w formacie 9 cyfr (o +48 usuwamy prefix)."""
+    token = os.environ.get("SMSPLANET_TOKEN", "")
+    if not token:
+        logging.warning("SMS nie wysłany — brak SMSPLANET_TOKEN w .env")
+        return False
+    sender = os.environ.get("SMSPLANET_SENDER", "TEST")
+    digits = re.sub(r"[\s\-]", "", phone)
+    if digits.startswith("+48"):
+        digits = digits[3:]
+    form = {"from": sender, "to": digits, "msg": SMS_READY_TEXT}
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept": "application/json",
+    }
+    try:
+        async with httpx.AsyncClient(timeout=15) as client_http:
+            resp = await client_http.post("https://api2.smsplanet.pl/sms", data=form, headers=headers)
+        try:
+            payload = resp.json()
+        except Exception:
+            logging.error(f"SMSPlanet non-JSON response {resp.status_code}: {resp.text[:300]}")
+            return False
+        if resp.status_code < 400 and payload.get("messageId"):
+            return True
+        logging.error(f"SMSPlanet error {resp.status_code}: {payload}")
+        return False
+    except Exception as e:
+        logging.error(f"SMS send failed: {e}")
+        return False
+
 @api_router.put("/admin/medication-orders/{order_id}/status")
 async def update_order_status(order_id: str, data: dict, admin: dict = Depends(get_current_admin)):
     update = {"status": data["status"]}
     if data.get("completed_at") is not None:
         update["completed_at"] = data["completed_at"]
+    sms_sent = None
+    # SMS tylko przy przejściu w status "done" — i tylko raz
+    if data["status"] == "done":
+        order = await db.medication_orders.find_one({"id": order_id}, {"_id": 0})
+        if order and not order.get("sms_ready_sent") and order.get("phone"):
+            sms_sent = await send_ready_sms(order["phone"])
+            update["sms_ready_sent"] = bool(sms_sent)
     await db.medication_orders.update_one({"id": order_id}, {"$set": update})
-    return {"status": "success"}
+    result = {"status": "success"}
+    if sms_sent is not None:
+        result["sms_sent"] = sms_sent
+    return result
 
 @api_router.delete("/admin/medication-orders/{order_id}")
 async def delete_medication_order(order_id: str, admin: dict = Depends(get_current_admin)):

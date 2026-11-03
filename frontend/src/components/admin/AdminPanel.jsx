@@ -142,9 +142,16 @@ export const AdminPanel = ({ onLogout }) => {
     const newStatus = order.status === "done" ? "new" : "done";
     const completedAt = newStatus === "done" ? new Date().toISOString() : null;
     try {
-      await axios.put(`${API}/admin/medication-orders/${order.id}/status`, { status: newStatus, completed_at: completedAt }, { withCredentials: true });
-      const updated = orders.map((o) => (o.id === order.id ? { ...o, status: newStatus, completed_at: completedAt } : o));
+      const { data } = await axios.put(`${API}/admin/medication-orders/${order.id}/status`, { status: newStatus, completed_at: completedAt }, { withCredentials: true });
+      const updated = orders.map((o) =>
+        o.id === order.id ? { ...o, status: newStatus, completed_at: completedAt, sms_sent: data.sms_sent ?? o.sms_sent } : o
+      );
       setOrders(updated);
+      if (newStatus === "done" && data.sms_sent) {
+        alert(`SMS wysłany do klienta (${order.phone}):\n„${"Zamówienie czeka na odbiór. Pozdrawiamy, CZTERY ŁAPY"}”`);
+      } else if (newStatus === "done" && !data.sms_sent) {
+        alert("Zamówienie odhaczone, ale SMS NIE został wysłany (brak konfiguracji SMS w .env albo błąd API).");
+      }
     } catch (err) {
       alert("Błąd zapisu statusu");
     }
