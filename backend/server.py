@@ -7,6 +7,7 @@ import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
 from typing import List
+import asyncio
 import uuid
 from datetime import datetime, timezone
 
@@ -71,13 +72,16 @@ async def seed_admin():
 
 async def seed_content():
     """Idempotentny seed treści (zespół, cennik, baza zatruć) — działa na każdej bazie, także produkcyjnej."""
-    from content_seed import TEAM, PRICING, POISONS
+    from content_seed import TEAM, PRICING, PRICING_CATEGORIES, POISONS
     if await db.team.count_documents({}) == 0:
         await db.team.insert_many(TEAM)
         logger.info("Seeded team")
     if await db.pricing.count_documents({}) == 0:
         await db.pricing.insert_many(PRICING)
         logger.info("Seeded pricing")
+    if await db.pricing_categories.count_documents({}) == 0:
+        await db.pricing_categories.insert_many(PRICING_CATEGORIES)
+        logger.info("Seeded pricing categories")
     if await db.poisons.count_documents({}) == 0:
         await db.poisons.insert_many(POISONS)
         logger.info("Seeded poisons")
@@ -431,6 +435,44 @@ async def update_pricing(item: dict, admin: dict = Depends(get_current_admin)):
     await db.pricing.update_one({"id": item["id"]}, {"$set": item}, upsert=True)
     return {"status": "success"}
 
+@api_router.delete("/admin/pricing/{item_id}")
+async def delete_pricing(item_id: str, admin: dict = Depends(get_current_admin)):
+    await db.pricing.delete_one({"id": item_id})
+    return {"status": "success"}
+
+# Pricing categories CRUD
+@api_router.get("/admin/pricing-categories")
+async def get_pricing_categories(admin: dict = Depends(get_current_admin)):
+    categories = await db.pricing_categories.find({}, {"_id": 0}).sort("order", 1).to_list(50)
+    return {"categories": categories}
+
+@api_router.post("/admin/pricing-categories")
+async def create_pricing_category(data: dict, admin: dict = Depends(get_current_admin)):
+    name = (data.get("name") or "").strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="Nazwa kategorii jest wymagana")
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or f"kat-{int(datetime.now(timezone.utc).timestamp())}"
+    existing = await db.pricing_categories.find_one({"id": slug})
+    if existing:
+        slug = f"{slug}-{int(datetime.now(timezone.utc).timestamp())}"
+    count = await db.pricing_categories.count_documents({})
+    category = {"id": slug, "name": name, "nameEn": data.get("nameEn", ""), "order": count}
+    await db.pricing_categories.insert_one(category)
+    category.pop("_id", None)
+    return {"status": "success", "category": category}
+
+@api_router.put("/admin/pricing-categories/{cat_id}")
+async def update_pricing_category(cat_id: str, data: dict, admin: dict = Depends(get_current_admin)):
+    update = {}
+    if data.get("name") is not None:
+        update["name"] = data["name"]
+    if data.get("nameEn") is not None:
+        update["nameEn"] = data["nameEn"]
+    if data.get("order") is not None:
+        update["order"] = data["order"]
+    await db.pricing_categories.update_one({"id": cat_id}, {"$set": update})
+    return {"status": "success"}
+
 # Medication orders
 @api_router.get("/admin/medication-orders")
 async def get_medication_orders(admin: dict = Depends(get_current_admin)):
@@ -439,14 +481,15 @@ async def get_medication_orders(admin: dict = Depends(get_current_admin)):
 
 SMS_READY_TEXT = "Zamówienie czeka na odbiór. Pozdrawiamy, CZTERY ŁAPY"
 
-async def send_ready_sms(phone: str) -> bool:
+async def send_ready_sms(phone: str):
     """Wysyła SMS „Zamówienie czeka na odbiór..." przez SMSPlanet (api2.smsplanet.pl).
     Wymaga w .env: SMSPLANET_TOKEN (Bearer). Opcjonalnie SMSPLANET_SENDER (domyślnie TEST).
-    Numer przyjmujemy w formacie 9 cyfr (o +48 usuwamy prefix)."""
+    Numer przyjmujemy w formacie 9 cyfr (o +48 usuwamy prefix).
+    Zwraca dict {"sent": bool, "message_id": str|None, "sms_to": str|None}."""
     token = os.environ.get("SMSPLANET_TOKEN", "")
     if not token:
         logging.warning("SMS nie wysłany — brak SMSPLANET_TOKEN w .env")
-        return False
+        return {"sent": False}
     sender = os.environ.get("SMSPLANET_SENDER", "TEST")
     digits = re.sub(r"[\s\-]", "", phone)
     if digits.startswith("+48"):
@@ -464,14 +507,70 @@ async def send_ready_sms(phone: str) -> bool:
             payload = resp.json()
         except Exception:
             logging.error(f"SMSPlanet non-JSON response {resp.status_code}: {resp.text[:300]}")
-            return False
+            return {"sent": False}
         if resp.status_code < 400 and payload.get("messageId"):
-            return True
+            return {"sent": True, "message_id": payload["messageId"], "sms_to": digits}
         logging.error(f"SMSPlanet error {resp.status_code}: {payload}")
-        return False
+        return {"sent": False}
     except Exception as e:
         logging.error(f"SMS send failed: {e}")
-        return False
+        return {"sent": False}
+
+async def fetch_sms_delivery(order: dict) -> dict:
+    """Odpytuje SMSPlanet o raport doręczenia dla zapisanego messageId.
+    Zwraca {"sms_delivered": bool, "sms_delivery": "delivered"|"undelivered"|"pending"|"unavailable"}."""
+    message_id = order.get("sms_message_id")
+    if not message_id:
+        return {"sms_delivered": False, "sms_delivery": "unavailable"}
+    token = os.environ.get("SMSPLANET_TOKEN", "")
+    if not token:
+        return {"sms_delivered": False, "sms_delivery": "unavailable"}
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
+    for path in ("report", "getReport"):
+        try:
+            async with httpx.AsyncClient(timeout=15) as client_http:
+                resp = await client_http.post(
+                    f"https://api2.smsplanet.pl/{path}",
+                    data={"messageId": message_id},
+                    headers=headers,
+                )
+            try:
+                payload = resp.json()
+            except Exception:
+                continue
+            if isinstance(payload, dict) and payload.get("report"):
+                report = payload["report"]
+                # statusy SMSPlanet: QUE (w kolejce), DEL (doręczony), UND (niedoręczony)
+                # czasem dodatkowo: SNT (wysłany do operatora), EXP (przeterminowany)
+                status_map = {
+                    "DEL": "delivered", "SNT": "delivered",
+                    "UND": "undelivered", "EXP": "undelivered",
+                    "QUE": "pending",
+                }
+                state = status_map.get(report.get("status"), "pending")
+                if state in ("delivered", "undelivered"):
+                    return {"sms_delivered": state == "delivered", "sms_delivery": state}
+        except Exception:
+            continue
+    return {"sms_delivered": False, "sms_delivery": "unavailable"}
+
+@api_router.get("/admin/medication-orders/{order_id}/sms-status")
+async def get_order_sms_status(order_id: str, admin: dict = Depends(get_current_admin)):
+    order = await db.medication_orders.find_one({"id": order_id}, {"_id": 0})
+    if not order:
+        raise HTTPException(status_code=404, detail="Zamówienie nie znalezione")
+    if not order.get("sms_ready_sent"):
+        return {"sms_sent": False, "sms_delivery": "not_sent"}
+    if order.get("sms_delivery") in ("delivered", "undelivered"):
+        return {"sms_sent": True, "sms_delivery": order["sms_delivery"]}
+    # raport SMSPlanet nie jest natychmiastowy — zapytaj po krótkim oczekiwaniu
+    await asyncio.sleep(2)
+    result = await fetch_sms_delivery(order)
+    if result["sms_delivery"] in ("delivered", "undelivered", "pending"):
+        await db.medication_orders.update_one(
+            {"id": order_id}, {"$set": {"sms_delivery": result["sms_delivery"]}}
+        )
+    return {"sms_sent": True, "sms_delivery": result["sms_delivery"]}
 
 @api_router.put("/admin/medication-orders/{order_id}/status")
 async def update_order_status(order_id: str, data: dict, admin: dict = Depends(get_current_admin)):
@@ -483,8 +582,15 @@ async def update_order_status(order_id: str, data: dict, admin: dict = Depends(g
     if data["status"] == "done":
         order = await db.medication_orders.find_one({"id": order_id}, {"_id": 0})
         if order and not order.get("sms_ready_sent") and order.get("phone"):
-            sms_sent = await send_ready_sms(order["phone"])
+            sms_result = await send_ready_sms(order["phone"])
+            sms_sent = sms_result.get("sent")
             update["sms_ready_sent"] = bool(sms_sent)
+            if sms_sent:
+                if sms_result.get("message_id"):
+                    update["sms_message_id"] = sms_result["message_id"]
+                if sms_result.get("sms_to"):
+                    update["sms_to"] = sms_result["sms_to"]
+                update["sms_delivery"] = "pending"
     await db.medication_orders.update_one({"id": order_id}, {"$set": update})
     result = {"status": "success"}
     if sms_sent is not None:
@@ -693,11 +799,15 @@ async def public_team():
 
 @api_router.get("/content/pricing")
 async def public_pricing():
-    items = await db.pricing.find({}, {"_id": 0}).to_list(100)
-    items.sort(key=lambda x: x.get("order", 0))
+    categories = await db.pricing_categories.find({}, {"_id": 0}).sort("order", 1).to_list(50)
+    items = await db.pricing.find({}, {"_id": 0}).sort("order", 1).to_list(200)
+    result_categories = []
+    for cat in categories:
+        cat_items = [i for i in items if i.get("category") == cat["id"]]
+        result_categories.append({"id": cat["id"], "name": cat["name"], "nameEn": cat.get("nameEn", ""), "items": cat_items})
     primary = [i for i in items if i.get("category") == "primary"]
     secondary = [i for i in items if i.get("category") == "secondary"]
-    return {"primary": primary, "secondary": secondary}
+    return {"primary": primary, "secondary": secondary, "categories": result_categories}
 
 @api_router.get("/content/poisons")
 async def public_poisons():

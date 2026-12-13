@@ -56,6 +56,8 @@ export const AdminPanel = ({ onLogout }) => {
   const [activeTab, setActiveTab] = useState("team");
   const [team, setTeam] = useState([]);
   const [pricing, setPricing] = useState([]);
+  const [pricingCategories, setPricingCategories] = useState([]);
+  const [newCategoryName, setNewCategoryName] = useState("");
   const [poisons, setPoisons] = useState([]);
   const [orders, setOrders] = useState([]);
   const [consultations, setConsultations] = useState([]);
@@ -68,7 +70,7 @@ export const AdminPanel = ({ onLogout }) => {
 
   const loadData = async () => {
     try {
-      const [teamRes, pricingRes, poisonsRes, ordersRes, consultationsRes, visitsRes, dailyRes, citiesRes, osRes] = await Promise.all([
+      const [teamRes, pricingRes, poisonsRes, ordersRes, consultationsRes, visitsRes, dailyRes, citiesRes, osRes, catsRes] = await Promise.all([
         axios.get(`${API}/admin/team`, { withCredentials: true }),
         axios.get(`${API}/admin/pricing`, { withCredentials: true }),
         axios.get(`${API}/admin/poisons`, { withCredentials: true }),
@@ -78,9 +80,11 @@ export const AdminPanel = ({ onLogout }) => {
         axios.get(`${API}/admin/stats/daily`, { withCredentials: true }),
         axios.get(`${API}/admin/stats/cities`, { withCredentials: true }),
         axios.get(`${API}/admin/stats/os`, { withCredentials: true }),
+        axios.get(`${API}/admin/pricing-categories`, { withCredentials: true }),
       ]);
       setTeam(teamRes.data.members);
       setPricing(pricingRes.data.items);
+      setPricingCategories(catsRes.data.categories);
       setPoisons(poisonsRes.data.items);
       setOrders(ordersRes.data.orders);
       setConsultations(consultationsRes.data.consultations);
@@ -116,8 +120,9 @@ export const AdminPanel = ({ onLogout }) => {
     }
   };
 
-  const movePricing = (index, direction) => {
-    const updated = [...pricing];
+  const movePricing = (index, direction, list) => {
+    const arr = list || pricing;
+    const updated = [...arr];
     const target = index + direction;
     if (target < 0 || target >= updated.length) return;
     if (updated[index].category !== updated[target].category) return;
@@ -144,9 +149,17 @@ export const AdminPanel = ({ onLogout }) => {
     try {
       const { data } = await axios.put(`${API}/admin/medication-orders/${order.id}/status`, { status: newStatus, completed_at: completedAt }, { withCredentials: true });
       const updated = orders.map((o) =>
-        o.id === order.id ? { ...o, status: newStatus, completed_at: completedAt, sms_sent: data.sms_sent ?? o.sms_sent } : o
+        o.id === order.id ? { ...o, status: newStatus, completed_at: completedAt, sms_sent: data.sms_sent ?? o.sms_sent, sms_delivery: data.sms_sent ? "pending" : o.sms_delivery } : o
       );
       setOrders(updated);
+      if (newStatus === "done" && data.sms_sent) {
+        // Pobierz raport doręczenia z SMSPlanet (zapisuje się w zamówieniu)
+        axios.get(`${API}/admin/medication-orders/${order.id}/sms-status`, { withCredentials: true })
+          .then(({ data: s }) => {
+            setOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, sms_delivery: s.sms_delivery } : o)));
+          })
+          .catch(() => {});
+      }
       if (newStatus === "done" && data.sms_sent) {
         alert(`SMS wysłany do klienta (${order.phone}):\n„${"Zamówienie czeka na odbiór. Pozdrawiamy, CZTERY ŁAPY"}”`);
       } else if (newStatus === "done" && !data.sms_sent) {
@@ -218,7 +231,38 @@ export const AdminPanel = ({ onLogout }) => {
 
   const addPricingItem = () => {
     const newId = `p-${Date.now()}`;
-    setPricing([...pricing, { id: newId, name: "", price: "", category: "primary" }]);
+    setPricing([...pricing, { id: newId, name: "", price: "", category: pricingCategories[0]?.id || "primary" }]);
+  };
+
+  const deletePricingItem = async (id) => {
+    if (!confirm("Usunąć tę pozycję z cennika?")) return;
+    try {
+      await axios.delete(`${API}/admin/pricing/${id}`, { withCredentials: true });
+      setPricing(pricing.filter((p) => p.id !== id));
+    } catch {
+      alert("Błąd usuwania");
+    }
+  };
+
+  const addPricingCategory = async () => {
+    const name = newCategoryName.trim();
+    if (!name) return;
+    try {
+      const { data } = await axios.post(`${API}/admin/pricing-categories`, { name }, { withCredentials: true });
+      setPricingCategories([...pricingCategories, data.category]);
+      setNewCategoryName("");
+    } catch (err) {
+      alert(err.response?.data?.detail || "Błąd dodawania kategorii");
+    }
+  };
+
+  const savePricingCategory = async (cat) => {
+    try {
+      await axios.put(`${API}/admin/pricing-categories/${cat.id}`, { name: cat.name, nameEn: cat.nameEn }, { withCredentials: true });
+      alert("Zapisano kategorię");
+    } catch {
+      alert("Błąd zapisu kategorii");
+    }
   };
 
   const addPoison = () => {
@@ -326,67 +370,151 @@ export const AdminPanel = ({ onLogout }) => {
         )}
 
         {activeTab === "pricing" && (
-          <div className="space-y-4">
-            <button
-              onClick={addPricingItem}
-              className="inline-flex items-center gap-2 border-2 border-dashed border-[#b3d4bf] px-6 py-3 font-mono text-xs uppercase tracking-wider hover:border-[#f97316] hover:text-[#f97316] transition-colors"
-              data-testid="admin-pricing-add"
-            >
-              <Plus className="w-4 h-4" />
-              Dodaj nową pozycję
-            </button>
-            {pricing.map((item, i) => (
-              <div key={item.id} className="bg-[#f7fcf9] border border-[#cfe5d6] p-6 flex gap-4" data-testid={`admin-pricing-${item.id}`}>
-                <div className="flex flex-col gap-1">
+          <div className="space-y-8">
+            {/* Kategorie cennika — odpowiadają kolumnom na stronie */}
+            <div className="bg-[#f7fcf9] border border-[#cfe5d6] p-6 space-y-4" data-testid="admin-pricing-categories">
+              <h3 className="text-sm font-mono uppercase tracking-widest text-[#666666]">Kategorie cennika (kolumny na stronie)</h3>
+              {pricingCategories.map((cat) => (
+                <div key={cat.id} className="flex gap-3 items-center">
+                  <input
+                    type="text"
+                    value={cat.name}
+                    onChange={(e) => {
+                      const updated = pricingCategories.map((c) => (c.id === cat.id ? { ...c, name: e.target.value } : c));
+                      setPricingCategories(updated);
+                    }}
+                    className="flex-1 bg-[#f7fcf9] border border-[#b3d4bf] px-4 py-2.5 font-mono text-sm rounded-none"
+                    placeholder="Nazwa kategorii (PL)"
+                    data-testid={`admin-cat-name-${cat.id}`}
+                  />
                   <button
-                    onClick={() => movePricing(i, -1)}
-                    className="border border-[#b3d4bf] p-1.5 hover:border-[#f97316] hover:text-[#f97316] transition-colors"
-                    data-testid={`admin-pricing-up-${item.id}`}
-                    aria-label="Przesuń w górę"
+                    onClick={() => savePricingCategory(cat)}
+                    className="inline-flex items-center gap-2 bg-[#f97316] text-[#ffffff] px-4 py-2.5 font-mono text-xs uppercase tracking-wider hover:bg-[#fb923c] transition-colors"
+                    data-testid={`admin-cat-save-${cat.id}`}
                   >
-                    <ArrowUp className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => movePricing(i, 1)}
-                    className="border border-[#b3d4bf] p-1.5 hover:border-[#f97316] hover:text-[#f97316] transition-colors"
-                    data-testid={`admin-pricing-down-${item.id}`}
-                    aria-label="Przesuń w dół"
-                  >
-                    <ArrowDown className="w-4 h-4" />
+                    <Save className="w-4 h-4" />
+                    Zapisz
                   </button>
                 </div>
+              ))}
+              <div className="flex gap-3 items-center border-t border-[#ddf0e4] pt-4">
                 <input
                   type="text"
-                  value={item.name}
-                  onChange={(e) => {
-                    const updated = [...pricing];
-                    updated[i].name = e.target.value;
-                    setPricing(updated);
-                  }}
-                  className="flex-1 bg-[#f7fcf9] border border-[#b3d4bf] px-4 py-2.5 font-mono text-sm rounded-none"
-                  placeholder="Nazwa usługi"
-                />
-                <input
-                  type="text"
-                  value={item.price}
-                  onChange={(e) => {
-                    const updated = [...pricing];
-                    updated[i].price = e.target.value;
-                    setPricing(updated);
-                  }}
-                  className="w-40 bg-[#f7fcf9] border border-[#b3d4bf] px-4 py-2.5 font-mono text-sm rounded-none"
-                  placeholder="Cena"
+                  value={newCategoryName}
+                  onChange={(e) => setNewCategoryName(e.target.value)}
+                  className="flex-1 bg-[#f7fcf9] border-2 border-dashed border-[#b3d4bf] px-4 py-2.5 font-mono text-sm rounded-none focus:border-[#f97316] focus:outline-none"
+                  placeholder="Nowa kategoria, np. Groomer"
+                  data-testid="admin-pricing-new-category"
                 />
                 <button
-                  onClick={() => savePricing(item)}
-                  className="inline-flex items-center gap-2 bg-[#f97316] text-[#ffffff] px-5 py-2.5 font-mono text-xs uppercase tracking-wider hover:bg-[#fb923c] transition-colors"
-                  data-testid={`admin-pricing-save-${item.id}`}
+                  onClick={addPricingCategory}
+                  className="inline-flex items-center gap-2 border-2 border-dashed border-[#b3d4bf] px-5 py-2.5 font-mono text-xs uppercase tracking-wider hover:border-[#f97316] hover:text-[#f97316] transition-colors"
+                  data-testid="admin-pricing-category-add"
                 >
-                  <Save className="w-4 h-4" />
-                  Zapisz
+                  <Plus className="w-4 h-4" />
+                  Dodaj kategorię
                 </button>
               </div>
-            ))}
+            </div>
+
+            {/* Pozycje pogrupowane wg kategorii */}
+            {pricingCategories.map((cat) => {
+              const items = pricing.filter((p) => p.category === cat.id);
+              return (
+                <div key={cat.id} className="space-y-4">
+                  <h3 className="text-lg font-bold font-mono uppercase tracking-wider text-[#f97316] border-b border-[#cfe5d6] pb-3">
+                    {cat.name}
+                  </h3>
+                  <button
+                    onClick={() => {
+                      const newId = `p-${Date.now()}`;
+                      setPricing([...pricing, { id: newId, name: "", price: "", category: cat.id }]);
+                    }}
+                    className="inline-flex items-center gap-2 border-2 border-dashed border-[#b3d4bf] px-6 py-3 font-mono text-xs uppercase tracking-wider hover:border-[#f97316] hover:text-[#f97316] transition-colors"
+                    data-testid={`admin-pricing-add-${cat.id}`}
+                  >
+                    <Plus className="w-4 h-4" />
+                    Dodaj pozycję
+                  </button>
+                  {items.map((item, i) => (
+                    <div key={item.id} className="bg-[#f7fcf9] border border-[#cfe5d6] p-6 flex flex-wrap gap-4 items-center" data-testid={`admin-pricing-${item.id}`}>
+                      <div className="flex flex-col gap-1">
+                        <button
+                          onClick={() => movePricing(pricing.indexOf(item), -1)}
+                          className="border border-[#b3d4bf] p-1.5 hover:border-[#f97316] hover:text-[#f97316] transition-colors"
+                          data-testid={`admin-pricing-up-${item.id}`}
+                          aria-label="Przesuń w górę"
+                        >
+                          <ArrowUp className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => movePricing(pricing.indexOf(item), 1)}
+                          className="border border-[#b3d4bf] p-1.5 hover:border-[#f97316] hover:text-[#f97316] transition-colors"
+                          data-testid={`admin-pricing-down-${item.id}`}
+                          aria-label="Przesuń w dół"
+                        >
+                          <ArrowDown className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        value={item.name}
+                        onChange={(e) => {
+                          const updated = [...pricing];
+                          updated[pricing.indexOf(item)].name = e.target.value;
+                          setPricing(updated);
+                        }}
+                        className="flex-1 min-w-[180px] bg-[#f7fcf9] border border-[#b3d4bf] px-4 py-2.5 font-mono text-sm rounded-none"
+                        placeholder="Nazwa usługi"
+                        data-testid={`admin-pricing-name-${item.id}`}
+                      />
+                      <input
+                        type="text"
+                        value={item.price}
+                        onChange={(e) => {
+                          const updated = [...pricing];
+                          updated[pricing.indexOf(item)].price = e.target.value;
+                          setPricing(updated);
+                        }}
+                        className="w-36 bg-[#f7fcf9] border border-[#b3d4bf] px-4 py-2.5 font-mono text-sm rounded-none"
+                        placeholder="Cena"
+                        data-testid={`admin-pricing-price-${item.id}`}
+                      />
+                      <select
+                        value={item.category}
+                        onChange={(e) => {
+                          const updated = [...pricing];
+                          updated[pricing.indexOf(item)].category = e.target.value;
+                          setPricing(updated);
+                        }}
+                        className="bg-[#f7fcf9] border border-[#b3d4bf] px-3 py-2.5 font-mono text-xs rounded-none"
+                        data-testid={`admin-pricing-cat-${item.id}`}
+                      >
+                        {pricingCategories.map((c) => (
+                          <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                      </select>
+                      <button
+                        onClick={() => savePricing(item)}
+                        className="inline-flex items-center gap-2 bg-[#f97316] text-[#ffffff] px-5 py-2.5 font-mono text-xs uppercase tracking-wider hover:bg-[#fb923c] transition-colors"
+                        data-testid={`admin-pricing-save-${item.id}`}
+                      >
+                        <Save className="w-4 h-4" />
+                        Zapisz
+                      </button>
+                      <button
+                        onClick={() => deletePricingItem(item.id)}
+                        className="text-[#666666] hover:text-[#dc2626] transition-colors"
+                        data-testid={`admin-pricing-delete-${item.id}`}
+                        aria-label="Usuń pozycję"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              );
+            })}
           </div>
         )}
 
@@ -563,6 +691,22 @@ export const AdminPanel = ({ onLogout }) => {
                             >
                               {order.status === "done" && <Check className="w-4 h-4 text-[#ffffff]" />}
                             </button>
+                            {(order.sms_ready_sent || order.sms_delivery) && (
+                              <div
+                                className="mt-2 flex items-center gap-1 text-[9px] font-mono uppercase tracking-wide whitespace-nowrap"
+                                data-testid={`admin-order-sms-${order.id}`}
+                              >
+                                {order.sms_delivery === "delivered" ? (
+                                  <span className="text-[#16a34a]">✓ SMS doręczony</span>
+                                ) : order.sms_delivery === "undelivered" ? (
+                                  <span className="text-[#dc2626]">✗ SMS niedoręczony</span>
+                                ) : order.sms_delivery === "pending" ? (
+                                  <span className="text-[#d97706]">… SMS w drodze</span>
+                                ) : order.sms_ready_sent ? (
+                                  <span className="text-[#0ea5e9]">→ SMS wysłany</span>
+                                ) : null}
+                              </div>
+                            )}
                           </td>
                           <td className="p-4 whitespace-nowrap text-[#666666]">
                             {new Date(order.created_at).toLocaleString("pl-PL")}

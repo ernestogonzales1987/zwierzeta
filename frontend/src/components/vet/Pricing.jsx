@@ -12,7 +12,7 @@ const PriceList = ({ title, items, testId }) => (
     <ul className="space-y-4 text-sm font-mono">
       {items.map((item, i) => (
         <li
-          key={item.name}
+          key={item.id || item.name}
           className={`flex justify-between items-center gap-4 ${i < items.length - 1 ? "border-b border-[#ddf0e4] pb-3" : ""}`}
         >
           <span className="text-[#333333]">{item.name}</span>
@@ -24,15 +24,18 @@ const PriceList = ({ title, items, testId }) => (
 );
 
 export const Pricing = () => {
-  const { t } = useLanguage();
-  const [primary, setPrimary] = useState(t("pricing.primary"));
-  const [secondary, setSecondary] = useState(t("pricing.secondary"));
+  const { t, lang } = useLanguage();
+  const [categories, setCategories] = useState([
+    { id: "primary", name: t("pricing.primaryTitle"), nameEn: "", items: t("pricing.primary") },
+    { id: "secondary", name: t("pricing.secondaryTitle"), nameEn: "", items: t("pricing.secondary") },
+  ]);
 
   useEffect(() => {
     axios.get(`${API}/content/pricing`)
       .then(({ data }) => {
-        if (data.primary?.length) setPrimary(data.primary);
-        if (data.secondary?.length) setSecondary(data.secondary);
+        if (data.categories?.length) {
+          setCategories(data.categories.filter((c) => c.items?.length));
+        }
       })
       .catch(() => {});
   }, []);
@@ -48,8 +51,14 @@ export const Pricing = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <PriceList title={t("pricing.primaryTitle")} items={primary} testId="price-list-primary" />
-          <PriceList title={t("pricing.secondaryTitle")} items={secondary} testId="price-list-secondary" />
+          {categories.map((cat) => (
+            <PriceList
+              key={cat.id}
+              title={lang === "en" && cat.nameEn ? cat.nameEn : cat.name}
+              items={cat.items}
+              testId={`price-list-${cat.id}`}
+            />
+          ))}
         </div>
       </div>
     </section>

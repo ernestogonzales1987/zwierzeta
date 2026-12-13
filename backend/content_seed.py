@@ -6,6 +6,11 @@ TEAM = [
     {"id": "team-pawel", "name": "lek. wet. Paweł Nowotarski", "spec": "Interna", "desc": "Prowadzi internę psów i kotów — diagnostykę, leczenie oraz opiekę nad pacjentami przewlekłymi.", "image": "male"},
 ]
 
+PRICING_CATEGORIES = [
+    {"id": "primary", "name": "Wizyty i Konsultacje", "nameEn": "Visits & Consultations", "order": 0},
+    {"id": "secondary", "name": "Diagnostyka i Zabiegi", "nameEn": "Diagnostics & Procedures", "order": 1},
+]
+
 PRICING = [
     {"id": "p1", "name": "Konsultacja internistyczna", "price": "90 zł", "category": "primary", "order": 0},
     {"id": "p2", "name": "Wizyta kontrolna (w trakcie leczenia)", "price": "45 zł", "category": "primary", "order": 1},
